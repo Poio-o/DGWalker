@@ -74,4 +74,7 @@ dependencies {
     //Room
         implementation("androidx.room3:room3-runtime:3.0.3")
         ksp("androidx.room3:room3-compiler:3.0.3")
+
+    //Accompanist
+    implementation("com.google.accompanist:accompanist-permissions:0.37.3")
     }

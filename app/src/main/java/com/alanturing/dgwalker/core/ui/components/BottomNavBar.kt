@@ -15,19 +15,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.alanturing.dgwalker.R
+import com.alanturing.dgwalker.core.audio.SoundManager
+import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.navigation.Routes
 import com.alanturing.dgwalker.core.ui.theme.BottomNavBackground
 import com.alanturing.dgwalker.core.ui.theme.DGWalkerTheme
 import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
 import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
+import dagger.hilt.EntryPoints
 
 enum class BottomNavItem(val route: String, @param:DrawableRes val iconRes: Int, val contentDescription: String) {
     HOME(Routes.Home.route, R.drawable.home_icon, "Home"),
@@ -42,6 +47,11 @@ fun BottomNavBar(
     onItemSelected: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val soundManager = remember {
+        EntryPoints.get(context.applicationContext, SoundManagerEntryPoint::class.java).soundManager()
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -73,7 +83,10 @@ fun BottomNavBar(
                             color = borderColor,
                             shape = RoundedCornerShape(16.dp)
                         )
-                        .clickable { onItemSelected(item) },
+                        .clickable {
+                            soundManager.playSfx(SoundManager.SfxType.CLICK)
+                            onItemSelected(item)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

@@ -1,19 +1,49 @@
 # Changelog
 
-## v0.3.3 - Podómetro SensorManager y Sincronización de Pasos de Usuario [SUB-09-3]
+## v0.4.0 - Sistema de Audio y Efectos de Sonido (SoundManager) [SUB-12-2 & SUB-12-3]
 
 ### Añadido
+- `SoundManager` Singleton gestionando efectos de sonido mediante `SoundPool` y persistencia de volumen/silencio en DataStore Preferences
+- `SoundManagerEntryPoint` para permitir el acceso a `SoundManager` desde componentes de Jetpack Compose sin inyección directa de constructores UI
+- Archivos de audio en formato MP3 añadidos en `res/raw/` (`click.mp3`, `feed.mp3`, `success.mp3`)
+- Reproducción de efectos de sonido de clic (`SoundManager.SfxType.CLICK`) al pulsar los botones de navegación en `BottomNavBar`
+
+### Archivos creados
+- `app/src/main/res/raw/click.mp3` - Efecto de sonido para clics
+- `app/src/main/res/raw/feed.mp3` - Efecto de sonido para alimentar
+- `app/src/main/res/raw/success.mp3` - Efecto de sonido para éxitos/recompensas
+
+### Archivos modificados
+- `app/src/main/java/com/alanturing/dgwalker/core/audio/SoundManager.kt` - Implementación de carga de audios en `SoundPool`, control de volumen, silencio y `SoundManagerEntryPoint`
+- `app/src/main/java/com/alanturing/dgwalker/core/ui/components/BottomNavBar.kt` - Reproducción de sonido SFX al pulsar los elementos de navegación inferior
+- `CHANGELOG.md` - Registro de cambios del proyecto Android
+
+---
+
+## v0.3.3 - Podómetro SensorManager, Accompanist Permissions y Sincronización de Pasos [SUB-09-3]
+
+### Añadido
+- Integración de la librería **Google Accompanist Permissions** (`com.google.accompanist:accompanist-permissions:0.37.3`) para la gestión declarativa de permisos en tiempo de ejecución en Jetpack Compose (`rememberMultiplePermissionsState`)
 - Implementación de `SensorEventListener` en `StepTrackerService` para escuchar en tiempo real los sensores de hardware `TYPE_STEP_COUNTER` (con fallback a `TYPE_STEP_DETECTOR`)
-- Lógica de persistencia periódica de pasos a nivel de usuario utilizando `TokenManager` (DataStore Preferences) cada 10 pasos y al destruir el servicio
+- Lógica de persistencia de pasos a nivel de usuario utilizando `TokenManager` (DataStore Preferences) de forma instantánea al detectar cada paso
 - Conexión del flujo reactivo en `HomeViewModel` y `HomeScreen` para reflejar en tiempo real los pasos acumulados (`userSteps`) en la tarjeta `DigiStepsCard`
 - Arranque automático del servicio en primer plano (`StepTrackerService`) desde `HomeScreen` una vez concedidos los permisos requeridos
 
+### Archivos creados
+- `app/src/main/java/com/alanturing/dgwalker/core/service/StepNotificationHelper.kt` - Ayudante de notificaciones persistentes
+- `app/src/main/java/com/alanturing/dgwalker/core/service/StepTrackerService.kt` - Servicio Foreground para el control del paseo
+
 ### Archivos modificados
-- `app/src/main/java/com/alanturing/dgwalker/core/service/StepTrackerService.kt` - Integración con `SensorManager` y persistencia periódica
+- `app/build.gradle.kts` - Añadida dependencia de Accompanist Permissions (`accompanist-permissions:0.37.3`)
+- `app/src/main/AndroidManifest.xml` - Inclusión de permisos de hardware y servicio en primer plano con `foregroundServiceType="health"`
+- `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeScreen.kt` - Migración a Accompanist Permissions y arranque automático del servicio de podómetro
 - `app/src/main/java/com/alanturing/dgwalker/features/data/local/TokenManager.kt` - Métodos para guardar y leer los pasos del usuario
 - `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeViewModel.kt` - Inclusión de `userStepsFlow` en el `StateFlow<HomeUiState>`
-- `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeScreen.kt` - Conexión de `uiState.userSteps` y arranque automático del servicio de podómetro
+- `app/src/main/res/values/strings.xml` y `res/values-es/strings.xml` - Recursos de texto bilingües para permisos y notificaciones
 - `CHANGELOG.md` - Registro de cambios del proyecto Android
+
+### Archivos eliminados
+- `app/src/main/java/com/alanturing/dgwalker/core/permissions/PermissionManager.kt` - Reemplazado por Google Accompanist Permissions
 
 ---
 
@@ -41,16 +71,10 @@
 ### Añadido
 - Declaración de permisos de hardware y notificaciones en `AndroidManifest.xml` (`ACTIVITY_RECOGNITION`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_HEALTH`, `RECEIVE_BOOT_COMPLETED`)
 - Declaración de característica de hardware opcional `android.hardware.sensor.step_counter`
-- `PermissionManager` para la validación y solicitud adaptativa de permisos según la versión de Android (`ACTIVITY_RECOGNITION` para Android 10+ y `POST_NOTIFICATIONS` para Android 13+)
-- Integración del flujo de solicitud de permisos en tiempo de ejecución en `HomeScreen` mediante `rememberLauncherForActivityResult` para mostrar el diálogo emergente nativo al usuario
 - Recursos de texto internacionalizados en inglés y español con la justificación y títulos para la solicitud de permisos
-
-### Archivos creados
-- `app/src/main/java/com/alanturing/dgwalker/core/permissions/PermissionManager.kt` - Gestor de permisos en tiempo de ejecución
 
 ### Archivos modificados
 - `app/src/main/AndroidManifest.xml` - Inclusión de permisos de podómetro y servicio en primer plano
-- `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeScreen.kt` - Integración del flujo de solicitud automática de permisos al cargar la pantalla principal
 - `app/src/main/res/values/strings.xml` - Añadidos textos de justificación de permisos en inglés
 - `app/src/main/res/values-es/strings.xml` - Añadidos textos de justificación de permisos en español
 - `CHANGELOG.md` - Registro de cambios del proyecto Android

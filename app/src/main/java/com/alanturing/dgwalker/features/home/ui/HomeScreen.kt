@@ -40,7 +40,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.permissions.PermissionManager
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
 import com.alanturing.dgwalker.core.ui.theme.CardBackground
 import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
@@ -48,9 +47,11 @@ import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
 import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 import com.alanturing.dgwalker.features.domain.model.Digimon
 import android.content.Intent
-import android.os.Build
 import com.alanturing.dgwalker.core.service.StepTrackerService
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
 
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun HomeScreen(
     onNavigateToProfile: () -> Unit,
@@ -63,28 +64,35 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val activeDigimon = uiState.team.find { it.isWalking } ?: uiState.team.firstOrNull()
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val allGranted = permissions.values.all { it }
-        if (allGranted) {
-            val intent = Intent(context, StepTrackerService::class.java).apply {
-                action = StepTrackerService.ACTION_START
-            }
-            context.startForegroundService(intent)
+
+    val permissionState = rememberMultiplePermissionsState(
+        permissions = listOf(
+            android.Manifest.permission.ACTIVITY_RECOGNITION,
+            android.Manifest.permission.POST_NOTIFICATIONS
+        )
+    )
+
+    fun startStepService() {
+        val intent = Intent(context, StepTrackerService::class.java).apply {
+            action = StepTrackerService.ACTION_START
         }
+        context.startForegroundService(intent)
     }
 
     LaunchedEffect(Unit) {
-        if (!PermissionManager.hasAllPermissions(context)) {
-            PermissionManager.requestPermissions(permissionLauncher)
+        if (!permissionState.allPermissionsGranted){
+            permissionState.launchMultiplePermissionRequest()
         } else {
-            val intent = Intent(context, StepTrackerService::class.java).apply {
-                action = StepTrackerService.ACTION_START
-            }
-            context.startForegroundService(intent)
+            startStepService()
         }
-}
+    }
+
+    LaunchedEffect(permissionState.allPermissionsGranted) {
+        if (permissionState.allPermissionsGranted){
+            startStepService()
+        }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center

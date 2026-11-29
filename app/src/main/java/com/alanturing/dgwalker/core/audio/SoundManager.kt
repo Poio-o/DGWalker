@@ -7,7 +7,11 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.alanturing.dgwalker.R
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -41,8 +45,11 @@ class SoundManager @Inject constructor(
     }
 
     private fun loadSfx() {
-        TODO("sfxMap[SfxType.CLICK] = soundPool.load(context.'rutaDelMP3')")
+        sfxMap[SfxType.CLICK] = soundPool.load(context, R.raw.click, 1)
+        sfxMap[SfxType.FEED] = soundPool.load(context, R.raw.feed, 1)
+        sfxMap[SfxType.REWARD] = soundPool.load(context, R.raw.success, 1)
     }
+
     fun playSfx(type: SfxType) {
         if (getIsMuted()) return
         val soundId = sfxMap[type] ?: return
@@ -66,8 +73,8 @@ class SoundManager @Inject constructor(
         context.audioDataStore.edit { prefs -> prefs[sfxVolumeKey] = volume}
     }
 
-    suspend fun setMuted(muted: Boolean){
-        context.audioDataStore.edit { prefs -> prefs[isMutedKey] = muted}
+    suspend fun setMuted(muted: Boolean) {
+        context.audioDataStore.edit { prefs -> prefs[isMutedKey] = muted }
     }
 
     val isMutedFlow: Flow<Boolean> = context.audioDataStore.data.map { prefs -> prefs[isMutedKey] ?: false }
@@ -78,4 +85,10 @@ class SoundManager @Inject constructor(
         FEED,
         REWARD
     }
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface SoundManagerEntryPoint {
+    fun soundManager(): SoundManager
 }
