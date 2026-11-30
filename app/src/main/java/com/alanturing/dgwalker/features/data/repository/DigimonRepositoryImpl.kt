@@ -62,15 +62,12 @@ class DigimonRepositoryImpl @Inject constructor(
 
         val apiResponse = response.body()
         val remoteList = apiResponse?.data.orEmpty()
-        var walkingList = remoteList.filter { it.isWalking }
-        if (walkingList.isEmpty() && remoteList.isNotEmpty()) {
-            walkingList = remoteList
-        }
+        val walkingList = remoteList.filter { it.isWalking }
 
         val teamEntities = walkingList
             .take(4)
             .mapIndexed { index, dto -> 
-                dto.toEntity(slot = index + 1).copy(isWalking = index == 0 || dto.isWalking) 
+                dto.toEntity(slot = index + 1).copy(isWalking = true) 
             }
 
         if (teamEntities.isNotEmpty()) {
