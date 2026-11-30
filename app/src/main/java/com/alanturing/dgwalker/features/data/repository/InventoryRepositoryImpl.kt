@@ -19,6 +19,7 @@ class InventoryRepositoryImpl @Inject constructor(
 
     //traer datos
 
+
     override fun getAllAvailableItems(): Flow<List<InventoryItem>> =
         itemDao.getAllAvailableItems().map { list -> list.map { it.toDomain() } }
 
@@ -57,7 +58,8 @@ class InventoryRepositoryImpl @Inject constructor(
         val response = apiService.getInventory()
         check(response.isSuccessful) { "Error al sincronizar inventario: ${response.code()}" }
 
-        val itemEntities = response.body()
+        val apiResponse = response.body()
+        val itemEntities = apiResponse?.data
             .orEmpty()
             .map { it.toEntity() }
 
@@ -65,6 +67,4 @@ class InventoryRepositoryImpl @Inject constructor(
             itemDao.insertItems(itemEntities)
         }
     }
-
-
 }

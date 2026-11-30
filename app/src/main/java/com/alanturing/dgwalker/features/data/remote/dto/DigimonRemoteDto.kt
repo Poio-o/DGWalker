@@ -3,7 +3,8 @@ package com.alanturing.dgwalker.features.data.remote.dto
 import com.google.gson.annotations.SerializedName
 
 data class DigimonRemoteDto(
-    @SerializedName("digimonId") val digimonId: String,
+    @SerializedName("id") val id: String,
+    @SerializedName("digimonId") val digimonId: String? = null,
     @SerializedName("nickname") val nickname: String,
     @SerializedName("level") val level: Int,
     @SerializedName("currentExp") val currentExp: Int,
@@ -11,6 +12,13 @@ data class DigimonRemoteDto(
     @SerializedName("hunger") val hunger: Int,
     @SerializedName("fatigue") val fatigue: Int,
     @SerializedName("isWalking") val isWalking: Boolean,
+
+    @SerializedName("speciesName") val speciesName: String? = null,
+    @SerializedName("generation") val generation: String? = null,
+    @SerializedName("attribute") val attribute: String? = null,
+    @SerializedName("type") val type: String? = null,
+    @SerializedName("spriteUrl") val spriteUrl: String? = null,
+    @SerializedName("fullImageUrl") val fullImageUrl: String? = null,
 
     @SerializedName("baseHp") val baseHp: Int,
     @SerializedName("baseSp") val baseSp: Int,
@@ -34,14 +42,5 @@ data class DigimonRemoteDto(
     @SerializedName("bonusDef") val bonusDef: Int = 0,
     @SerializedName("bonusInt") val bonusInt: Int = 0,
     @SerializedName("bonusSpi") val bonusSpi: Int = 0,
-    @SerializedName("bonusSpd") val bonusSpd: Int = 0,
-
-    @SerializedName("species") val species: SpeciesRemoteDto? = null
-)
-data class SpeciesRemoteDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("generation") val generation: String,
-    @SerializedName("attribute") val attribute: String,
-    @SerializedName("type") val type: String,
-    @SerializedName("spriteUrl") val spriteUrl: String
+    @SerializedName("bonusSpd") val bonusSpd: Int = 0
 )

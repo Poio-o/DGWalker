@@ -17,7 +17,6 @@ class DigimonRepositoryImpl @Inject constructor(
     private val apiService: DigimonApiService
 ) : DigimonRepository {
 
-
     //Traer datos
     override fun getWalkingTeam(): Flow<List<Digimon>> =
         digimonDao.getWalkingTeam().map { list -> list.map { it.toDomain() } }
@@ -57,20 +56,26 @@ class DigimonRepositoryImpl @Inject constructor(
         digimonDao.deleteDigimonById(id) > 0
 
     //sincronizacion
-
     override suspend fun syncTeamFromRemote(): Result<Unit> = runCatching {
         val response = apiService.getDigimons()
         check(response.isSuccessful) { "Error al sincronizar digimons: ${response.code()}" }
 
-        val teamEntities = response.body()
-            .orEmpty()
-            .filter { it.isWalking }
+        val apiResponse = response.body()
+        val remoteList = apiResponse?.data.orEmpty()
+        var walkingList = remoteList.filter { it.isWalking }
+        if (walkingList.isEmpty() && remoteList.isNotEmpty()) {
+            walkingList = remoteList
+        }
+
+        val teamEntities = walkingList
             .take(4)
-            .mapIndexed { index, dto -> dto.toEntity(slot = index + 1) }
+            .mapIndexed { index, dto -> 
+                dto.toEntity(slot = index + 1).copy(isWalking = index == 0 || dto.isWalking) 
+            }
 
         if (teamEntities.isNotEmpty()) {
+            digimonDao.clearTeam()
             digimonDao.insertTeam(teamEntities)
         }
     }
-
 }

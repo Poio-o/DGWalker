@@ -113,18 +113,24 @@ fun InventoryItem.toEntity(): LocalItemEntity = LocalItemEntity(
     assignedDigimonId = assignedDigimonId
 )
 
-// DTO
+fun DigimonRemoteDto.toEntity(slot: Int): LocalDigimonEntity {
+    val resolvedId = id.ifBlank { digimonId ?: java.util.UUID.randomUUID().toString() }
+    val rawSpriteUrl = spriteUrl ?: fullImageUrl ?: ""
+    val resolvedSpriteUrl = when {
+        rawSpriteUrl.startsWith("http://") || rawSpriteUrl.startsWith("https://") -> rawSpriteUrl
+        rawSpriteUrl.isNotBlank() -> "https://res.cloudinary.com/mjznyz3n/image/upload/${rawSpriteUrl.trimStart('/')}"
+        else -> ""
+    }
 
-fun DigimonRemoteDto.toEntity(slot: Int): LocalDigimonEntity =
-    LocalDigimonEntity(
-        digimonId = digimonId,
+    return LocalDigimonEntity(
+        digimonId = resolvedId,
         slotNumber = slot,
-        nickname = nickname,
-        speciesName = species?.name ?: "Unknown Digimon",
-        generation = species?.generation ?: "Rookie",
-        attribute = species?.attribute ?: "Free",
-        type = species?.type ?: "Unknown",
-        spriteUrl = species?.spriteUrl ?: "",
+        nickname = nickname.ifBlank { speciesName ?: "Digimon" },
+        speciesName = speciesName ?: "Unknown Digimon",
+        generation = generation ?: "Rookie",
+        attribute = attribute ?: "Free",
+        type = type ?: "Unknown",
+        spriteUrl = resolvedSpriteUrl,
         level = level,
         currentExp = currentExp,
         friendship = friendship,
@@ -156,16 +162,25 @@ fun DigimonRemoteDto.toEntity(slot: Int): LocalDigimonEntity =
         friendshipGained = 0,
         isWalking = isWalking
     )
+}
 
-fun InventoryRemoteDto.toEntity(): LocalItemEntity =
-    LocalItemEntity(
+fun InventoryRemoteDto.toEntity(): LocalItemEntity {
+    val rawIconUrl = itemDetail?.iconUrl ?: ""
+    val resolvedIconUrl = when {
+        rawIconUrl.startsWith("http://") || rawIconUrl.startsWith("https://") -> rawIconUrl
+        rawIconUrl.isNotBlank() -> "https://res.cloudinary.com/mjznyz3n/image/upload/${rawIconUrl.trimStart('/')}"
+        else -> ""
+    }
+
+    return LocalItemEntity(
         itemId = itemId,
         name = itemDetail?.name ?: itemId,
         category = itemDetail?.category ?: "FOOD",
         quantity = quantity,
-        iconUrl = itemDetail?.iconUrl ?: "",
+        iconUrl = resolvedIconUrl,
         description = itemDetail?.description ?: "",
         hungerRestore = itemDetail?.hungerRestored ?: 0,
         friendshipGain = itemDetail?.friendshipGain ?: 0,
         assignedDigimonId = assignedDigimonId
     )
+}
