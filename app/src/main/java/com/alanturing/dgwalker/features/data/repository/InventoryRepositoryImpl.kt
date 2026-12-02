@@ -52,6 +52,11 @@ class InventoryRepositoryImpl @Inject constructor(
     override suspend fun deleteItem(itemId: String): Boolean =
         itemDao.deleteItemById(itemId) > 0
 
+    override suspend fun addOrIncrementItem(item: InventoryItem): Boolean {
+        itemDao.upsertIncrementItem(item.toEntity())
+        return true
+    }
+
     //sincronizacion
 
     override suspend fun syncInventoryFromRemote(): Result<Unit> = runCatching {

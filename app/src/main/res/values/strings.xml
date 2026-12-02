@@ -90,4 +90,18 @@
     <string name="exchange_prepare_title">Prepare Exchange</string>
     <string name="connect_device">Connect Device</string>
     <string name="friend_list">Friend List</string>
+
+    <!-- US-13 Step Rewards -->
+    <string name="notification_channel_description">Channel for background step tracking progress</string>
+    <string name="reward_notification_channel_name">DGWalker Rewards &amp; Level Ups</string>
+    <string name="reward_notification_channel_description">Notifications for Digimon level ups and rare drops</string>
+    <string name="walk_rewards_title">Walk Rewards!</string>
+    <string name="notification_level_up_title">Digimon Level Up!</string>
+    <string name="notification_level_up_text">%1$s leveled up during your walk!</string>
+    <string name="notification_rare_drop_title">Rare Item Found!</string>
+    <string name="notification_rare_drop_text">You found: %1$s</string>
+    <string name="reward_summary_steps">Steps processed: %1$d</string>
+    <string name="reward_summary_level_up"> — Leveled up to Lv. %1$d!</string>
+    <string name="reward_summary_digimon">• %1$s (%2$s): +%3$d EXP, +%4$d Friendship%5$s</string>
+    <string name="reward_summary_drops_header">Items found:</string>
 </resources>

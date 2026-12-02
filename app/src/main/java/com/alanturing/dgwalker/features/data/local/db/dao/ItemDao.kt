@@ -5,6 +5,7 @@ import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Update
 import com.alanturing.dgwalker.features.data.local.db.entities.LocalItemEntity
 import kotlinx.coroutines.flow.Flow
@@ -51,4 +52,15 @@ interface ItemDao {
 
     @Query("DELETE FROM local_inventory WHERE quantity <= 0")
     suspend fun deleteExhaustedItems(): Int
+
+    // TRANSACTION
+    @Transaction
+    suspend fun upsertIncrementItem(item: LocalItemEntity) {
+        val existing = getItemById(item.itemId)
+        if (existing != null) {
+            updateQuantity(item.itemId, existing.quantity + item.quantity)
+        } else {
+            insertItem(item)
+        }
+    }
 }

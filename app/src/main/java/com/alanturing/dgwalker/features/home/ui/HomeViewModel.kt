@@ -2,6 +2,8 @@ package com.alanturing.dgwalker.features.home.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alanturing.dgwalker.core.audio.SoundManager
+import com.alanturing.dgwalker.core.service.StepRewardProcessor
 import com.alanturing.dgwalker.features.data.local.TokenManager
 import com.alanturing.dgwalker.features.domain.model.Digimon
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
@@ -22,14 +24,17 @@ data class HomeUiState(
     val inventory: List<InventoryItem> = emptyList(),
     val userSteps: Int = 0,
     val userMessage: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    val pendingRewardSummary: String? = null
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val digimonRepository: DigimonRepository,
     private val inventoryRepository: InventoryRepository,
-    private val tokenManager: TokenManager? = null
+    private val tokenManager: TokenManager? = null,
+    private val stepRewardProcessor: StepRewardProcessor? = null,
+    private val soundManager: SoundManager? = null
 ) : ViewModel() {
 
     private val _userMessage = MutableStateFlow<String?>(null)
@@ -37,22 +42,36 @@ class HomeViewModel @Inject constructor(
 
     init {
         syncFromRemote()
+        viewModelScope.launch {
+            val result = stepRewardProcessor?.invoke()
+            if (result?.hasRewards == true) {
+                soundManager?.playSfx(SoundManager.SfxType.REWARD)
+            }
+        }
+    }
+
+    private val dataFlow = combine(
+        digimonRepository.getWalkingTeam(),
+        inventoryRepository.getAllAvailableItems(),
+        tokenManager?.userStepsFlow ?: MutableStateFlow(0)
+    ) { team, inventory, steps ->
+        Triple(team, inventory, steps)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
-        digimonRepository.getWalkingTeam(),
-        inventoryRepository.getAllAvailableItems(),
-        tokenManager?.userStepsFlow ?: MutableStateFlow(0),
+        dataFlow,
         _userMessage,
-        _error
-    ) { team, inventory, steps, message, error ->
+        _error,
+        tokenManager?.pendingRewardSummaryFlow ?: MutableStateFlow(null)
+    ) { (team, inventory, steps), message, error, rewardSummary ->
         HomeUiState(
             isLoading = false,
             team = team,
             inventory = inventory,
             userSteps = steps,
             userMessage = message,
-            error = error
+            error = error,
+            pendingRewardSummary = rewardSummary
         )
     }.stateIn(
         scope = viewModelScope,
@@ -113,6 +132,12 @@ class HomeViewModel @Inject constructor(
                 digimonRepository.syncTeamFromRemote()
                 inventoryRepository.syncInventoryFromRemote()
             }
+        }
+    }
+
+    fun dismissRewardSummary() {
+        viewModelScope.launch {
+            tokenManager?.clearPendingRewardSummary()
         }
     }
 

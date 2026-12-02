@@ -29,6 +29,9 @@ class TokenManager @Inject constructor(
         private val USER_CREATED_AT_KEY = stringPreferencesKey("user_created_at")
 
         private val USER_STEPS_KEY = intPreferencesKey("user_steps")
+
+        private val LAST_PROCESSED_STEPS_KEY = intPreferencesKey("last_processed_steps")
+        private val PENDING_REWARD_SUMMARY_KEY = stringPreferencesKey("pending_reward_summary")
     }
 
     val tokenFlow: Flow<String?> = context.dataStore.data.map { preferences ->
@@ -86,5 +89,33 @@ class TokenManager @Inject constructor(
         val email = preferences[USER_EMAIL_KEY] ?: ""
         val createdAt = preferences[USER_CREATED_AT_KEY] ?: ""
         UserDto(id = id, username = username, email = email, createdAt = createdAt)
+    }
+
+    val pendingRewardSummaryFlow: Flow<String?> = context.dataStore.data.map { preferences ->
+        preferences[PENDING_REWARD_SUMMARY_KEY]
+    }
+
+    suspend fun getLastProcessedStepsSync(): Int {
+        return context.dataStore.data.map { preferences ->
+            preferences[LAST_PROCESSED_STEPS_KEY] ?: 0
+        }.firstOrNull() ?: 0
+    }
+
+    suspend fun saveLastProcessedSteps(steps: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[LAST_PROCESSED_STEPS_KEY] = steps
+        }
+    }
+
+    suspend fun savePendingRewardSummary(summaryText: String) {
+        context.dataStore.edit { preferences ->
+            preferences[PENDING_REWARD_SUMMARY_KEY] = summaryText
+        }
+    }
+
+    suspend fun clearPendingRewardSummary() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PENDING_REWARD_SUMMARY_KEY)
+        }
     }
 }

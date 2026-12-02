@@ -91,4 +91,18 @@
     <string name="exchange_prepare_title">Preparar Intercambio</string>
     <string name="connect_device">Conectar Dispositivo</string>
     <string name="friend_list">Lista de Amigos</string>
+
+    <!-- US-13 Recompensas por Pasos -->
+    <string name="notification_channel_description">Canal para notificar el progreso de pasos en segundo plano</string>
+    <string name="reward_notification_channel_name">Recompensas y Subidas de Nivel</string>
+    <string name="reward_notification_channel_description">Notificaciones para subidas de nivel y objetos raros</string>
+    <string name="walk_rewards_title">¡Recompensas del Paseo!</string>
+    <string name="notification_level_up_title">¡Subida de Nivel!</string>
+    <string name="notification_level_up_text">¡%1$s subió de nivel durante el paseo!</string>
+    <string name="notification_rare_drop_title">¡Objeto Raro Encontrado!</string>
+    <string name="notification_rare_drop_text">Has encontrado: %1$s</string>
+    <string name="reward_summary_steps">Pasos procesados: %1$d</string>
+    <string name="reward_summary_level_up"> — ¡Subió a Nv. %1$d!</string>
+    <string name="reward_summary_digimon">• %1$s (%2$s): +%3$d EXP, +%4$d Amistad%5$s</string>
+    <string name="reward_summary_drops_header">Objetos encontrados:</string>
 </resources>

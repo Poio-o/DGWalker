@@ -10,6 +10,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
+import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.features.data.local.TokenManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,8 @@ class StepTrackerService : Service(), SensorEventListener {
 
     @Inject
     lateinit var tokenManager: TokenManager
+    @Inject
+    lateinit var stepRewardProcessor: StepRewardProcessor
 
     private lateinit var sensorManager: SensorManager
     private var stepCounterSensor: Sensor? = null
@@ -109,6 +112,28 @@ class StepTrackerService : Service(), SensorEventListener {
         if (sessionSteps <= 0) return
         serviceScope.launch {
             tokenManager.saveUserSteps(sessionSteps)
+            val result = stepRewardProcessor() ?: return@launch
+
+            if (result.levelUps.isNotEmpty()) {
+                val names = result.levelUps.joinToString { "${it.nickname} (Nv.${it.newLevel})" }
+                StepNotificationHelper.notifyRewardEvent(
+                    context = this@StepTrackerService,
+                    notificationId = StepNotificationHelper.LEVEL_UP_NOTIFICATION_ID,
+                    title = getString(R.string.notification_level_up_title),
+                    message = getString(R.string.notification_level_up_text, names)
+                )
+            }
+
+            if (result.hasRareDrop) {
+                val rareNames = result.rareDrops.joinToString { "${it.item.name} x${it.quantity}" }
+
+                StepNotificationHelper.notifyRewardEvent(
+                    context = this@StepTrackerService,
+                    notificationId = StepNotificationHelper.RARE_DROP_NOTIFICATION_ID,
+                    title = getString(R.string.notification_rare_drop_title),
+                    message = getString(R.string.notification_rare_drop_text, rareNames)
+                )
+            }
         }
     }
 

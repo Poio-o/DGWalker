@@ -48,6 +48,7 @@ import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 import com.alanturing.dgwalker.features.domain.model.Digimon
 import android.content.Intent
 import com.alanturing.dgwalker.core.service.StepTrackerService
+import com.alanturing.dgwalker.features.home.ui.components.RewardSummaryDialog
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 
@@ -103,6 +104,13 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
+
+        uiState.pendingRewardSummary?.let { summary ->
+            RewardSummaryDialog(
+                summaryText = summary,
+                onDismiss = { viewModel.dismissRewardSummary() }
+            )
+        }
 
         if (uiState.isLoading) {
             CircularProgressIndicator(color = ElectricCyan)

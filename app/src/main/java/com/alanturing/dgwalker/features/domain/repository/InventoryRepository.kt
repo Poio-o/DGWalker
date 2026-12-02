@@ -17,6 +17,8 @@ interface InventoryRepository {
     suspend fun consumeItem(itemId: String): Boolean
     suspend fun deleteItem(itemId: String): Boolean
 
+    suspend fun addOrIncrementItem(item: InventoryItem): Boolean
+
     //sincronizacion
     suspend fun syncInventoryFromRemote(): Result<Unit>
 }
