@@ -1,7 +1,7 @@
 package com.alanturing.dgwalker.core.service
 
+import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
@@ -37,6 +37,8 @@ class StepTrackerService : Service(), SensorEventListener {
     private var stepCounterSensor: Sensor? = null
     private var stepDetectorSensor: Sensor? = null
 
+    private var baseSteps = 0
+    private var isBaseStepsLoaded = false
     private var initialStepCount = -1f
     private var sessionSteps = 0
 
@@ -44,7 +46,7 @@ class StepTrackerService : Service(), SensorEventListener {
 
     override fun onCreate() {
         super.onCreate()
-        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         stepDetectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
     }
@@ -54,6 +56,13 @@ class StepTrackerService : Service(), SensorEventListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
+                if (!isBaseStepsLoaded) {
+                    serviceScope.launch {
+                        baseSteps = tokenManager.getUserStepsSync()
+                        isBaseStepsLoaded = true
+                        updateNotification()
+                    }
+                }
                 startServiceForeground()
                 registerSensors()
             }
@@ -68,21 +77,21 @@ class StepTrackerService : Service(), SensorEventListener {
     }
 
     private fun startServiceForeground() {
-        val notification = StepNotificationHelper.buildNotification(this, sessionSteps)
+        val currentTotalSteps = baseSteps + sessionSteps
+        val notification = StepNotificationHelper.buildNotification(this, currentTotalSteps)
         ServiceCompat.startForeground(
             this,
             StepNotificationHelper.NOTIFICATION_ID,
             notification,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH,
         )
     }
 
     private fun registerSensors() {
-        stepCounterSensor?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST)
-        }
-        stepDetectorSensor?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST)
+        if (stepCounterSensor != null) {
+            sensorManager.registerListener(this, stepCounterSensor, SensorManager.SENSOR_DELAY_UI)
+        } else if (stepDetectorSensor != null) {
+            sensorManager.registerListener(this, stepDetectorSensor, SensorManager.SENSOR_DELAY_UI)
         }
     }
 
@@ -91,27 +100,29 @@ class StepTrackerService : Service(), SensorEventListener {
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
-        if (event == null) return
+        if ((event == null) || !isBaseStepsLoaded) return
 
         if (event.sensor.type == Sensor.TYPE_STEP_COUNTER) {
-            val totalSteps = event.values[0]
+            val totalStepsFromSensor = event.values[0]
             if (initialStepCount == -1f) {
-                initialStepCount = totalSteps
+                initialStepCount = totalStepsFromSensor
             }
-            sessionSteps = (totalSteps - initialStepCount).toInt().coerceAtLeast(0)
+            sessionSteps = (totalStepsFromSensor - initialStepCount).toInt().coerceAtLeast(0)
         } else if (event.sensor.type == Sensor.TYPE_STEP_DETECTOR) {
             sessionSteps++
         }
-        saveStepsToDataStore()
-        updateNotification()
+
+        val currentTotalSteps = baseSteps + sessionSteps
+        saveStepsToDataStore(currentTotalSteps)
+        updateNotification(currentTotalSteps)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
-    private fun saveStepsToDataStore() {
-        if (sessionSteps <= 0) return
+    private fun saveStepsToDataStore(totalSteps: Int = baseSteps + sessionSteps) {
+        if (totalSteps < 0) return
         serviceScope.launch {
-            tokenManager.saveUserSteps(sessionSteps)
+            tokenManager.saveUserSteps(totalSteps)
             val result = stepRewardProcessor() ?: return@launch
 
             if (result.levelUps.isNotEmpty()) {
@@ -137,9 +148,9 @@ class StepTrackerService : Service(), SensorEventListener {
         }
     }
 
-    private fun updateNotification() {
-        val notification = StepNotificationHelper.buildNotification(this, sessionSteps)
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+    private fun updateNotification(totalSteps: Int = baseSteps + sessionSteps) {
+        val notification = StepNotificationHelper.buildNotification(this, totalSteps)
+        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.notify(StepNotificationHelper.NOTIFICATION_ID, notification)
     }
 

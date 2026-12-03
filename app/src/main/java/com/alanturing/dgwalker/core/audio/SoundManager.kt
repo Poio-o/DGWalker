@@ -59,7 +59,7 @@ class SoundManager @Inject constructor(
 
     private fun getSfxVolumeSync(): Float{
         return runBlocking {
-            context.audioDataStore.data.map { prefs -> prefs[sfxVolumeKey] ?: 1.0f }.first()
+            context.audioDataStore.data.map { prefs -> prefs[sfxVolumeKey] ?: 0.6f }.first()
         }
     }
 
@@ -68,17 +68,6 @@ class SoundManager @Inject constructor(
             context.audioDataStore.data.map { prefs -> prefs [isMutedKey] ?: false}.first()
         }
     }
-
-    suspend fun setSfxVolume(volume: Float) {
-        context.audioDataStore.edit { prefs -> prefs[sfxVolumeKey] = volume}
-    }
-
-    suspend fun setMuted(muted: Boolean) {
-        context.audioDataStore.edit { prefs -> prefs[isMutedKey] = muted }
-    }
-
-    val isMutedFlow: Flow<Boolean> = context.audioDataStore.data.map { prefs -> prefs[isMutedKey] ?: false }
-    val sfxVolumeFlow: Flow<Float> = context.audioDataStore.data.map { prefs -> prefs[sfxVolumeKey] ?: 1.0f }
 
     enum class SfxType {
         CLICK,
