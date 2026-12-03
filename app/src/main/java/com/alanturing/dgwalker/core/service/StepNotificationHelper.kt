@@ -17,14 +17,17 @@ object StepNotificationHelper {
     const val LEVEL_UP_NOTIFICATION_ID = 1002
     const val RARE_DROP_NOTIFICATION_ID = 1003
 
+    private var channelsCreated = false
+
     fun createNotificationChannels(context: Context) {
+        if (channelsCreated) return
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val stepChannel = NotificationChannel(
             CHANNEL_ID,
             context.getString(R.string.notification_channel_name),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_LOW,
         ).apply {
             description = context.getString(R.string.notification_channel_description)
         }
@@ -38,6 +41,7 @@ object StepNotificationHelper {
         }
 
         notificationManager.createNotificationChannels(listOf(stepChannel, rewardChannel))
+        channelsCreated = true
     }
 
     private fun createMainActivityPendingIntent(context: Context, requestCode: Int): PendingIntent {

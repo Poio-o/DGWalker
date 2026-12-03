@@ -43,6 +43,7 @@ class StepTrackerService : Service(), SensorEventListener {
     private var isBaseStepsLoaded = false
     private var initialStepCount = -1f
     private var sessionSteps = 0
+    private var lastProcessedCheckSteps = -1
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -51,6 +52,7 @@ class StepTrackerService : Service(), SensorEventListener {
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         stepDetectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        StepNotificationHelper.createNotificationChannels(this)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -91,10 +93,11 @@ class StepTrackerService : Service(), SensorEventListener {
     }
 
     private fun registerSensors() {
-        if (stepCounterSensor != null) {
-            sensorManager.registerListener(this, stepCounterSensor, SensorManager.SENSOR_DELAY_UI)
-        } else if (stepDetectorSensor != null) {
-            sensorManager.registerListener(this, stepDetectorSensor, SensorManager.SENSOR_DELAY_UI)
+        stepCounterSensor?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        }
+        stepDetectorSensor?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
         }
     }
 
@@ -123,7 +126,8 @@ class StepTrackerService : Service(), SensorEventListener {
             if (initialStepCount == -1f) {
                 initialStepCount = totalStepsFromSensor
             }
-            sessionSteps = (totalStepsFromSensor - initialStepCount).toInt().coerceAtLeast(0)
+            val counterSteps = (totalStepsFromSensor - initialStepCount).toInt().coerceAtLeast(0)
+            sessionSteps = maxOf(sessionSteps, counterSteps)
         } else if (event.sensor.type == Sensor.TYPE_STEP_DETECTOR) {
             sessionSteps++
         }
@@ -139,27 +143,31 @@ class StepTrackerService : Service(), SensorEventListener {
         if (totalSteps < 0) return
         serviceScope.launch {
             tokenManager.saveUserSteps(totalSteps)
-            val result = stepRewardProcessor() ?: return@launch
 
-            if (result.levelUps.isNotEmpty()) {
-                val names = result.levelUps.joinToString { "${it.nickname} (Nv.${it.newLevel})" }
-                StepNotificationHelper.notifyRewardEvent(
-                    context = this@StepTrackerService,
-                    notificationId = StepNotificationHelper.LEVEL_UP_NOTIFICATION_ID,
-                    title = getString(R.string.notification_level_up_title),
-                    message = getString(R.string.notification_level_up_text, names),
-                )
-            }
+            if ((lastProcessedCheckSteps == -1) || ((totalSteps - lastProcessedCheckSteps) >= 10)) {
+                val result = stepRewardProcessor() ?: return@launch
+                lastProcessedCheckSteps = totalSteps
 
-            if (result.hasRareDrop) {
-                val rareNames = result.rareDrops.joinToString { "${it.item.name} x${it.quantity}" }
+                if (result.levelUps.isNotEmpty()) {
+                    val names = result.levelUps.joinToString { "${it.nickname} (Nv.${it.newLevel})" }
+                    StepNotificationHelper.notifyRewardEvent(
+                        context = this@StepTrackerService,
+                        notificationId = StepNotificationHelper.LEVEL_UP_NOTIFICATION_ID,
+                        title = getString(R.string.notification_level_up_title),
+                        message = getString(R.string.notification_level_up_text, names),
+                    )
+                }
 
-                StepNotificationHelper.notifyRewardEvent(
-                    context = this@StepTrackerService,
-                    notificationId = StepNotificationHelper.RARE_DROP_NOTIFICATION_ID,
-                    title = getString(R.string.notification_rare_drop_title),
-                    message = getString(R.string.notification_rare_drop_text, rareNames)
-                )
+                if (result.hasRareDrop) {
+                    val rareNames = result.rareDrops.joinToString { "${it.item.name} x${it.quantity}" }
+
+                    StepNotificationHelper.notifyRewardEvent(
+                        context = this@StepTrackerService,
+                        notificationId = StepNotificationHelper.RARE_DROP_NOTIFICATION_ID,
+                        title = getString(R.string.notification_rare_drop_title),
+                        message = getString(R.string.notification_rare_drop_text, rareNames),
+                    )
+                }
             }
         }
     }
