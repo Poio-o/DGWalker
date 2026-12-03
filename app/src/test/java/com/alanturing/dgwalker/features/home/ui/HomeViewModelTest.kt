@@ -188,5 +188,6 @@ private class FakeInventoryRepository : InventoryRepository {
     }
 
     override suspend fun deleteItem(itemId: String): Boolean = true
+    override suspend fun addOrIncrementItem(item: InventoryItem): Boolean = true
     override suspend fun syncInventoryFromRemote(): Result<Unit> = Result.success(Unit)
 }

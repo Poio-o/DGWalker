@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -37,6 +38,7 @@ class StepTrackerService : Service(), SensorEventListener {
     private var stepCounterSensor: Sensor? = null
     private var stepDetectorSensor: Sensor? = null
 
+    private var currentDate = LocalDate.now().toString()
     private var baseSteps = 0
     private var isBaseStepsLoaded = false
     private var initialStepCount = -1f
@@ -60,6 +62,7 @@ class StepTrackerService : Service(), SensorEventListener {
                     serviceScope.launch {
                         baseSteps = tokenManager.getUserStepsSync()
                         isBaseStepsLoaded = true
+                        currentDate = LocalDate.now().toString()
                         updateNotification()
                     }
                 }
@@ -102,6 +105,19 @@ class StepTrackerService : Service(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent?) {
         if ((event == null) || !isBaseStepsLoaded) return
 
+        val today = LocalDate.now().toString()
+        if (today != currentDate) {
+            currentDate = today
+            baseSteps = 0
+            sessionSteps = 0
+            initialStepCount = if (event.sensor.type == Sensor.TYPE_STEP_COUNTER) event.values[0] else -1f
+            serviceScope.launch {
+                tokenManager.checkAndResetIfNewDay()
+                updateNotification(0)
+            }
+            return
+        }
+
         if (event.sensor.type == Sensor.TYPE_STEP_COUNTER) {
             val totalStepsFromSensor = event.values[0]
             if (initialStepCount == -1f) {
@@ -131,7 +147,7 @@ class StepTrackerService : Service(), SensorEventListener {
                     context = this@StepTrackerService,
                     notificationId = StepNotificationHelper.LEVEL_UP_NOTIFICATION_ID,
                     title = getString(R.string.notification_level_up_title),
-                    message = getString(R.string.notification_level_up_text, names)
+                    message = getString(R.string.notification_level_up_text, names),
                 )
             }
 
