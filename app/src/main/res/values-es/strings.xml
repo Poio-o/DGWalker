@@ -92,6 +92,14 @@
     <string name="connect_device">Conectar Dispositivo</string>
     <string name="friend_list">Lista de Amigos</string>
 
+    <!-- Pantalla de Perfil de Usuario -->
+    <string name="profile_uid_format">UID: %1$s</string>
+    <string name="profile_user_label">Usuario:</string>
+    <string name="profile_level_label">Nivel:</string>
+    <string name="profile_favorite_digimon_title">Bichos Favoritos</string>
+    <string name="profile_bio_sample">Hola soy super guay</string>
+    <string name="profile_no_bio">No hay una bio disponible</string>
+
     <!-- US-13 Recompensas por Pasos -->
     <string name="notification_channel_description">Canal para notificar el progreso de pasos en segundo plano</string>
     <string name="reward_notification_channel_name">Recompensas y Subidas de Nivel</string>

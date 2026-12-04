@@ -124,10 +124,6 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 composable(Routes.Profile.route) {
                     ProfileScreen(
                         onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) },
-                        onNavigateToItems = { navController.navigate(Routes.Items.route) },
-                        onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) },
-                        onNavigateToFriendList = { navController.navigate(Routes.FriendList.route) },
                         onNavigateToSettings = { navController.navigate(Routes.Settings.route) }
                     )
                 }

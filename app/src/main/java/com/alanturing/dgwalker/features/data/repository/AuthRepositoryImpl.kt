@@ -94,6 +94,7 @@ class AuthRepositoryImpl @Inject constructor(
             id = id,
             username = username,
             email = email,
+            bio = bio,
             createdAt = createdAt
         )
     }

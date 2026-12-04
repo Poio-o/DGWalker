@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -70,7 +71,7 @@ fun BottomNavBar(
                 val isSelected = item == selectedItem
 
                 val itemBg = if (isSelected) Color(0xFF0F3150) else Color(0x1A00E5FF)
-                val borderColor = if (isSelected) ElectricCyan else Color(0x228CA7C2)
+                val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color(0x228CA7C2)
                 val iconTint = if (isSelected) ElectricCyan else InputPlaceholder
 
                 Box(

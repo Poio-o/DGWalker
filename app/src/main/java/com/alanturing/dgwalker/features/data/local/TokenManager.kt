@@ -34,6 +34,9 @@ class TokenManager @Inject constructor(
 
         private val LAST_PROCESSED_STEPS_KEY = intPreferencesKey("last_processed_steps")
         private val PENDING_REWARD_SUMMARY_KEY = stringPreferencesKey("pending_reward_summary")
+
+        private val USER_BIO_KEY = stringPreferencesKey("user_bio")
+        private val USER_AVATAR_KEY = stringPreferencesKey("user_avatar")
     }
 
     private fun getTodayDateString(): String = LocalDate.now().toString()
@@ -113,7 +116,10 @@ class TokenManager @Inject constructor(
             preferences[USER_ID_KEY] = user.id
             preferences[USER_NAME_KEY] = user.username
             preferences[USER_EMAIL_KEY] = user.email
-            preferences[USER_CREATED_AT_KEY] = user.createdAt
+            preferences[USER_CREATED_AT_KEY] = user.createdAt ?: ""
+            if (user.bio != null) {
+                preferences[USER_BIO_KEY] = user.bio
+            }
         }
     }
 
@@ -122,7 +128,8 @@ class TokenManager @Inject constructor(
         val username = preferences[USER_NAME_KEY] ?: ""
         val email = preferences[USER_EMAIL_KEY] ?: ""
         val createdAt = preferences[USER_CREATED_AT_KEY] ?: ""
-        UserDto(id = id, username = username, email = email, createdAt = createdAt)
+        val bio = preferences[USER_BIO_KEY] ?: ""
+        UserDto(id = id, username = username, email = email, createdAt = createdAt, bio = bio)
     }
 
     val pendingRewardSummaryFlow: Flow<String?> = context.dataStore.data.map { preferences ->
@@ -151,6 +158,26 @@ class TokenManager @Inject constructor(
     suspend fun clearPendingRewardSummary() {
         context.dataStore.edit { preferences ->
             preferences.remove(PENDING_REWARD_SUMMARY_KEY)
+        }
+    }
+
+    val userBioFlow: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[USER_BIO_KEY] ?: ""
+    }
+
+    suspend fun saveUserBio(bio: String) {
+        context.dataStore.edit { preferences ->
+            preferences[USER_BIO_KEY] = bio
+        }
+    }
+
+    val userAvatarFlow: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[USER_AVATAR_KEY] ?: ""
+    }
+
+    suspend fun saveUserAvatar(avatarUrl: String) {
+        context.dataStore.edit { preferences ->
+            preferences[USER_AVATAR_KEY] = avatarUrl
         }
     }
 }
