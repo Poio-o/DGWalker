@@ -6,6 +6,4 @@ data class User(
     val email: String,
     val bio: String? = null,
     val createdAt: String? = null
-) {
-    val uid: String get() = id
-}
+)

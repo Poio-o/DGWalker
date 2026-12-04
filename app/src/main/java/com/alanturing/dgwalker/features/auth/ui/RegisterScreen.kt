@@ -119,26 +119,26 @@ fun RegisterScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.insert_user_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onBackground
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -151,26 +151,26 @@ fun RegisterScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.insert_gmail_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Email,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.secondary,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onBackground
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -183,14 +183,14 @@ fun RegisterScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.insert_password_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 visualTransformation = PasswordVisualTransformation(),
@@ -198,13 +198,13 @@ fun RegisterScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.tertiary,
+                    unfocusedTextColor = MaterialTheme.colorScheme.secondary
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -217,14 +217,14 @@ fun RegisterScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.confirm_insert_password_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 visualTransformation = PasswordVisualTransformation(),
@@ -232,13 +232,13 @@ fun RegisterScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.tertiary,
+                    unfocusedTextColor = MaterialTheme.colorScheme.secondary
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -293,13 +293,13 @@ fun RegisterScreen(
                 if (uiState.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = ButtonTextDark,
+                        color = MaterialTheme.colorScheme.background,
                         strokeWidth = 2.dp
                     )
                 } else {
                     Text(
                         text = stringResource(id = R.string.register_label),
-                        color = ButtonTextDark,
+                        color = MaterialTheme.colorScheme.background,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,8 +30,6 @@ import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.navigation.Routes
 import com.alanturing.dgwalker.core.ui.theme.BottomNavBackground
 import com.alanturing.dgwalker.core.ui.theme.DGWalkerTheme
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
 import dagger.hilt.EntryPoints
 
 enum class BottomNavItem(val route: String, @param:DrawableRes val iconRes: Int, val contentDescription: String) {
@@ -70,9 +67,9 @@ fun BottomNavBar(
             BottomNavItem.entries.forEach { item ->
                 val isSelected = item == selectedItem
 
-                val itemBg = if (isSelected) Color(0xFF0F3150) else Color(0x1A00E5FF)
-                val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color(0x228CA7C2)
-                val iconTint = if (isSelected) ElectricCyan else InputPlaceholder
+                val itemBg = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondaryContainer
+                val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+                val iconTint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
 
                 Box(
                     modifier = Modifier

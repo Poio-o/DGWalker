@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,8 +20,8 @@ fun StatusIndicator(
     progress: Float,
     modifier: Modifier = Modifier,
     height: Dp = 10.dp,
-    progressColor: Color = ElectricCyan,
-    trackColor: Color = Color(0xFF102840),
+    progressColor: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.onPrimary,
     cornerRadius: Dp = 5.dp
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)

@@ -47,6 +47,7 @@ import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
 import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 import com.alanturing.dgwalker.features.domain.model.Digimon
 import android.content.Intent
+import androidx.compose.material3.MaterialTheme
 import com.alanturing.dgwalker.core.service.StepTrackerService
 import com.alanturing.dgwalker.features.home.ui.components.RewardSummaryDialog
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -56,9 +57,6 @@ import com.google.accompanist.permissions.rememberMultiplePermissionsState
 @Composable
 fun HomeScreen(
     onNavigateToProfile: () -> Unit,
-    onNavigateToDigimon: () -> Unit,
-    onNavigateToItems: () -> Unit,
-    onNavigateToExchange: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -113,7 +111,7 @@ fun HomeScreen(
         }
 
         if (uiState.isLoading) {
-            CircularProgressIndicator(color = ElectricCyan)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
         } else {
             Column(
                 modifier = Modifier
@@ -130,16 +128,16 @@ fun HomeScreen(
                     Surface(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(MaterialTheme.shapes.medium)
                             .clickable { onNavigateToProfile() },
-                        color = CardBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 painter = painterResource(id = R.drawable.profile_icon),
                                 contentDescription = stringResource(id = R.string.profile),
-                                tint = ElectricCyan,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -152,7 +150,7 @@ fun HomeScreen(
                 } else {
                     Text(
                         text = stringResource(id = R.string.no_digimon_in_team),
-                        color = InputPlaceholder,
+                        color = MaterialTheme.colorScheme.onBackground,
                         fontSize = 16.sp
                     )
                 }
@@ -183,8 +181,8 @@ fun MainDigimonSection(digimon: Digimon) {
                     .size(width = 220.dp, height = 90.dp)
                     .align(Alignment.BottomCenter)
                     .clip(CircleShape)
-                    .background(Color(0xFF0F3A66))
-                    .border(3.dp, Color(0xFF00E5FF), CircleShape)
+                    .background(MaterialTheme.colorScheme.onSecondary)
+                    .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
             )
 
             // Sprite del digimon

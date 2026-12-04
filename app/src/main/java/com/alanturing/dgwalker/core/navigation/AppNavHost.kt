@@ -77,7 +77,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.Login.route,
+            startDestination = Routes.Home.route,
             modifier = Modifier.padding(innerPadding)
         ) {
                 composable(Routes.Login.route) {
@@ -115,9 +115,6 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 composable(Routes.Home.route) {
                     HomeScreen(
                         onNavigateToProfile = { navController.navigate(Routes.Profile.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) },
-                        onNavigateToItems = { navController.navigate(Routes.Items.route) },
-                        onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) }
                     )
                 }
 
