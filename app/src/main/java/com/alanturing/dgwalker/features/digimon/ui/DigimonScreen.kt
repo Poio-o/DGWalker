@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -40,10 +40,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 import com.alanturing.dgwalker.features.domain.model.Digimon
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
 
@@ -82,14 +78,14 @@ fun DigimonScreen(
                         .size(44.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .clickable { onNavigateToHome() },
-                    color = CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+                    color = MaterialTheme.colorScheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            painter = painterResource(id = R.drawable.arrow_back_icon),
+                            imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_back,
                             contentDescription = stringResource(id = R.string.back),
-                            tint = ElectricCyan,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -101,7 +97,7 @@ fun DigimonScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = ElectricCyan)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else if (uiState.team.isEmpty()) {
                 Box(
@@ -110,7 +106,7 @@ fun DigimonScreen(
                 ) {
                     Text(
                         text = stringResource(id = R.string.no_digimon_in_collection),
-                        color = InputPlaceholder,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 16.sp
                     )
                 }
@@ -139,7 +135,7 @@ fun DigimonGridCard(
     digimon: Digimon,
     onClick: () -> Unit
 ) {
-    val dashedBorderColor = NeonBlueBorder
+    val dashedBorderColor = MaterialTheme.colorScheme.outline
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -186,7 +182,7 @@ fun DigimonGridCard(
 
         Text(
             text = digimon.nickname,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp
         )

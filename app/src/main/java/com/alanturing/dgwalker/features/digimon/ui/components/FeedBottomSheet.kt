@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
@@ -27,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,10 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,8 +48,8 @@ fun FeedBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF071B2F),
-        scrimColor = Color.Black.copy(alpha = 0.5f)
+        containerColor = MaterialTheme.colorScheme.surface,
+        scrimColor = MaterialTheme.colorScheme.background.copy(alpha = 0.5f)
     ) {
         Column(
             modifier = Modifier
@@ -65,16 +61,16 @@ fun FeedBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.feed_icon),
+                    imageVector = com.alanturing.dgwalker.core.ui.icons.feed_icon,
                     contentDescription = null,
-                    tint = ElectricCyan,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp)
                 )
                 Text(
                     text = stringResource(id = R.string.feed_digimon),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -89,7 +85,7 @@ fun FeedBottomSheet(
                 ) {
                     Text(
                         text = stringResource(id = R.string.no_food_available),
-                        color = InputPlaceholder,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp
                     )
                 }
@@ -123,8 +119,8 @@ fun InventoryItemRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable { onClick() },
-        color = CardBackground,
-        border = BorderStroke(1.dp, NeonBlueBorder)
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier
@@ -142,9 +138,9 @@ fun InventoryItemRow(
                 )
             } else {
                 Icon(
-                    painter = painterResource(id = R.drawable.feed_icon),
+                    imageVector = com.alanturing.dgwalker.core.ui.icons.feed_icon,
                     contentDescription = null,
-                    tint = ElectricCyan,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(48.dp)
                 )
             }
@@ -154,13 +150,13 @@ fun InventoryItemRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.name,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
                 Text(
                     text = item.description,
-                    color = InputPlaceholder,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
                 Row(
@@ -169,13 +165,13 @@ fun InventoryItemRow(
                 ) {
                     Text(
                         text = stringResource(id = R.string.hunger_restore_format, item.hungerRestore),
-                        color = ElectricCyan,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = stringResource(id = R.string.friendship_gain_format, item.friendshipGain),
-                        color = Color(0xFFFFB74D),
+                        color = MaterialTheme.colorScheme.secondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -187,12 +183,12 @@ fun InventoryItemRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(ElectricCyan.copy(alpha = 0.15f))
+                    .background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = "x${item.quantity}",
-                    color = ElectricCyan,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )

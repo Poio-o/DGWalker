@@ -1,7 +1,6 @@
 package com.alanturing.dgwalker.features.home.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -40,15 +39,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.components.StatusIndicator
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
-import com.alanturing.dgwalker.features.domain.model.Digimon
-import android.content.Intent
-import androidx.compose.material3.MaterialTheme
 import com.alanturing.dgwalker.core.service.StepTrackerService
+import com.alanturing.dgwalker.core.ui.components.StatusIndicator
+import com.alanturing.dgwalker.features.domain.model.Digimon
 import com.alanturing.dgwalker.features.home.ui.components.RewardSummaryDialog
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -62,7 +55,6 @@ fun HomeScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val activeDigimon = uiState.team.find { it.isWalking } ?: uiState.team.firstOrNull()
-
 
     val permissionState = rememberMultiplePermissionsState(
         permissions = listOf(
@@ -79,7 +71,7 @@ fun HomeScreen(
     }
 
     LaunchedEffect(Unit) {
-        if (!permissionState.allPermissionsGranted){
+        if (!permissionState.allPermissionsGranted) {
             permissionState.launchMultiplePermissionRequest()
         } else {
             startStepService()
@@ -87,7 +79,7 @@ fun HomeScreen(
     }
 
     LaunchedEffect(permissionState.allPermissionsGranted) {
-        if (permissionState.allPermissionsGranted){
+        if (permissionState.allPermissionsGranted) {
             startStepService()
         }
     }
@@ -135,7 +127,7 @@ fun HomeScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.profile_icon),
+                                imageVector = com.alanturing.dgwalker.core.ui.icons.profile_icon,
                                 contentDescription = stringResource(id = R.string.profile),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
@@ -181,7 +173,7 @@ fun MainDigimonSection(digimon: Digimon) {
                     .size(width = 220.dp, height = 90.dp)
                     .align(Alignment.BottomCenter)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSecondary)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
                     .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
             )
 
@@ -210,7 +202,7 @@ fun MainDigimonSection(digimon: Digimon) {
             text = digimon.nickname,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -219,8 +211,8 @@ fun MainDigimonSection(digimon: Digimon) {
         StatusIndicator(
             progress = digimon.hunger / 100f,
             height = 8.dp,
-            progressColor = ElectricCyan,
-            trackColor = Color(0xFF0D253A),
+            progressColor = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier
                 .fillMaxWidth(0.85f)
                 .clip(RoundedCornerShape(4.dp))
@@ -234,8 +226,8 @@ fun DigiStepsCard(steps: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp)),
-        color = Color(0x33001830),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x4400E5FF))
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -248,14 +240,14 @@ fun DigiStepsCard(steps: Int) {
                 text = stringResource(id = R.string.digisteps),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "$steps",
                 fontSize = 38.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

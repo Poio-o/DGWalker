@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
 
 @Composable
 fun StatusIndicator(
@@ -21,7 +20,7 @@ fun StatusIndicator(
     modifier: Modifier = Modifier,
     height: Dp = 10.dp,
     progressColor: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.onPrimary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     cornerRadius: Dp = 5.dp
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)

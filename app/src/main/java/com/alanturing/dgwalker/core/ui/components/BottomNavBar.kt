@@ -1,6 +1,5 @@
 package com.alanturing.dgwalker.core.ui.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,23 +19,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.audio.SoundManager
 import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.navigation.Routes
-import com.alanturing.dgwalker.core.ui.theme.BottomNavBackground
+import com.alanturing.dgwalker.core.ui.icons.backpack
+import com.alanturing.dgwalker.core.ui.icons.grid_icon
+import com.alanturing.dgwalker.core.ui.icons.home_icon
+import com.alanturing.dgwalker.core.ui.icons.trading_icon
 import com.alanturing.dgwalker.core.ui.theme.DGWalkerTheme
 import dagger.hilt.EntryPoints
 
-enum class BottomNavItem(val route: String, @param:DrawableRes val iconRes: Int, val contentDescription: String) {
-    HOME(Routes.Home.route, R.drawable.home_icon, "Home"),
-    DIGIMON(Routes.Digimon.route, R.drawable.grid_icon, "Digimon"),
-    ITEMS(Routes.Items.route, R.drawable.backpack_icon, "Items"),
-    EXCHANGE(Routes.ExchangePrepare.route, R.drawable.trading_icon, "Exchange")
+enum class BottomNavItem(val route: String, val imageVector: ImageVector, val contentDescription: String) {
+    HOME(Routes.Home.route, home_icon, "Home"),
+    DIGIMON(Routes.Digimon.route, grid_icon, "Digimon"),
+    ITEMS(Routes.Items.route, backpack, "Items"),
+    EXCHANGE(Routes.ExchangePrepare.route, trading_icon, "Exchange")
 }
 
 @Composable
@@ -54,7 +55,7 @@ fun BottomNavBar(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
-        color = BottomNavBackground
+        color = MaterialTheme.colorScheme.surface
     ) {
         Row(
             modifier = Modifier
@@ -67,9 +68,9 @@ fun BottomNavBar(
             BottomNavItem.entries.forEach { item ->
                 val isSelected = item == selectedItem
 
-                val itemBg = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondaryContainer
-                val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
-                val iconTint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+                val itemBg = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                val iconTint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
 
                 Box(
                     modifier = Modifier
@@ -88,7 +89,7 @@ fun BottomNavBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painter = painterResource(id = item.iconRes),
+                        imageVector = item.imageVector,
                         contentDescription = item.contentDescription,
                         tint = iconTint,
                         modifier = Modifier.size(28.dp)

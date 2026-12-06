@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,11 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
 import com.alanturing.dgwalker.core.ui.theme.DGWalkerTheme
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 
 @Composable
 fun ProfileScreen(
@@ -98,7 +95,7 @@ fun ProfileScreenContent(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = ElectricCyan)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else {
             Column(
@@ -120,14 +117,14 @@ fun ProfileScreenContent(
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { onNavigateToHome() },
-                        color = CardBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.arrow_back_icon),
+                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_back,
                                 contentDescription = stringResource(id = R.string.back),
-                                tint = ElectricCyan,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -138,14 +135,14 @@ fun ProfileScreenContent(
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { onNavigateToSettings() },
-                        color = CardBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Settings,
                                 contentDescription = stringResource(id = R.string.settings_title),
-                                tint = ElectricCyan,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -171,7 +168,7 @@ fun ProfileScreenContent(
                 title = {
                     Text(
                         text = stringResource(id = R.string.user_profile_title),
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -179,7 +176,7 @@ fun ProfileScreenContent(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             text = "Descripción / Bio:",
-                            color = InputPlaceholder,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp
                         )
                         OutlinedTextField(
@@ -189,7 +186,7 @@ fun ProfileScreenContent(
                             placeholder = {
                                 Text(
                                     text = stringResource(id = R.string.profile_no_bio),
-                                    color = InputPlaceholder
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         )
@@ -204,7 +201,7 @@ fun ProfileScreenContent(
                     ) {
                         Text(
                             text = stringResource(id = R.string.save),
-                            color = ElectricCyan,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -213,11 +210,11 @@ fun ProfileScreenContent(
                     TextButton(onClick = { showEditDialog = false }) {
                         Text(
                             text = stringResource(id = R.string.cancel),
-                            color = InputPlaceholder
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
-                containerColor = CardBackground
+                containerColor = MaterialTheme.colorScheme.surface
             )
         }
     }
@@ -229,16 +226,12 @@ fun ProfileCard(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardBgColor = Color(0xFFC7D7E5)
-    val darkNavyText = Color(0xFF0F2B48)
-    val labelTextColor = Color(0xFF4A6580)
-
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp)),
-        color = cardBgColor,
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFE3EDF5))
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -253,13 +246,13 @@ fun ProfileCard(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(Color.White),
+                        .background(MaterialTheme.colorScheme.surface),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreHoriz,
                         contentDescription = null,
-                        tint = darkNavyText,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -268,7 +261,7 @@ fun ProfileCard(
 
                 Text(
                     text = stringResource(id = R.string.profile_uid_format, uiState.uid),
-                    color = darkNavyText,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -285,8 +278,8 @@ fun ProfileCard(
                     modifier = Modifier
                         .size(115.dp)
                         .clip(CircleShape)
-                        .background(Color.White)
-                        .border(3.5.dp, Color.White, CircleShape),
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(3.5.dp, MaterialTheme.colorScheme.surface, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (uiState.avatarUrl.isNotEmpty()) {
@@ -303,7 +296,7 @@ fun ProfileCard(
                             text = if (uiState.username.isNotEmpty()) uiState.username.first().uppercase() else "👤",
                             fontSize = 46.sp,
                             fontWeight = FontWeight.Bold,
-                            color = darkNavyText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -345,14 +338,14 @@ fun ProfileCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(id = R.string.profile_user_label),
-                        color = labelTextColor,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = uiState.username,
-                        color = darkNavyText,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -361,7 +354,7 @@ fun ProfileCard(
                 Icon(
                     imageVector = Icons.Default.Edit,
                     contentDescription = stringResource(id = R.string.edit_nickname),
-                    tint = labelTextColor,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(24.dp)
                         .clickable { onEditClick() }
@@ -377,8 +370,8 @@ fun ProfileCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp)),
-                color = Color.White,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFB5C9DC))
+                color = MaterialTheme.colorScheme.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Box(
                     modifier = Modifier
@@ -387,7 +380,7 @@ fun ProfileCard(
                 ) {
                     Text(
                         text = bioDisplay,
-                        color = if (hasBio) Color(0xFF1E354D) else InputPlaceholder,
+                        color = if (hasBio) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 15.sp,
                         fontWeight = if (hasBio) FontWeight.Medium else FontWeight.Normal,
                         fontStyle = if (hasBio) FontStyle.Normal else FontStyle.Italic
@@ -408,10 +401,10 @@ fun MiniPartnerCircle(
         modifier = modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(if (isFilled) Color.White else Color.White.copy(alpha = 0.35f))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = if (isFilled) 1f else 0.35f))
             .border(
                 width = if (isFilled) 2.dp else 1.5.dp,
-                color = if (isFilled) Color(0xFF8FB4D4) else Color(0x664A6580),
+                color = MaterialTheme.colorScheme.outline,
                 shape = CircleShape
             ),
         contentAlignment = Alignment.Center

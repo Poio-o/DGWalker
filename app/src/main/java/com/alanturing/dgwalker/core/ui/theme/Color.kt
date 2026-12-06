@@ -2,32 +2,13 @@ package com.alanturing.dgwalker.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val ElectricCyan = Color(0xFF00E5FF)
-val NeonBlueBorder = Color(0xFF00B0FF)
-
-val CardBackground = Color(0x2604162B)
-
-val InputPlaceholder = Color(0xFF8CA7C2)
-val InputTextWhite = Color(0xFFFFFFFF)
-
-val ButtonGradientTop = Color(0xFFEBF3F9)
-val ButtonGradientBottom = Color(0xFFAEC4D6)
-val ButtonTextDark = Color(0xFF0B2545)
-
-val CyanAccent = Color(0xFF38E5FF)
-
-val DarkSurfaceCard = Color(0xFF091F38)
-val DarkSurfaceCardAlt = Color(0xFF0D2847)
-
 val DarkNavyBackground = Color(0xFF030D1A)
-
-
 val TextPrimaryOnDark = Color(0xFFFFFFFF)
 val TextSecondaryOnDark = Color(0xFF9CB7D3)
-
-
-val BottomNavBackground = Color(0xFF04101F)
-
+val DarkSurfaceCard = Color(0xFF091F38)
+val DarkSurfaceCardAlt = Color(0xFF0D2847)
+val NeonBlueBorder = Color(0xFF00B0FF)
+val CyanAccent = Color(0xFF00E5FF)
 
 val MdThemeDarkPrimary = CyanAccent
 val MdThemeDarkOnPrimary = Color(0xFF00363D)
@@ -52,7 +33,6 @@ val MdThemeDarkSurfaceVariant = DarkSurfaceCardAlt
 val MdThemeDarkOnSurfaceVariant = TextSecondaryOnDark
 val MdThemeDarkOutline = NeonBlueBorder
 val MdThemeDarkOutlineVariant = Color(0xFF1E3A5F)
-
 
 val MdThemeLightPrimary = Color(0xFF006875)
 val MdThemeLightOnPrimary = Color(0xFFFFFFFF)

@@ -1,7 +1,6 @@
 package com.alanturing.dgwalker.features.auth.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,8 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -40,14 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.theme.ButtonGradientBottom
-import com.alanturing.dgwalker.core.ui.theme.ButtonGradientTop
-import com.alanturing.dgwalker.core.ui.theme.ButtonTextDark
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.InputTextWhite
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 
 @Composable
 fun ForgotPasswordScreen(
@@ -108,50 +97,46 @@ fun ForgotPasswordScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.user_or_gmail_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            val buttonBrush = Brush.verticalGradient(
-                colors = listOf(ButtonGradientTop, ButtonGradientBottom)
-            )
-
             Button(
                 onClick = { /* send email logic */ },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(buttonBrush),
+                    .clip(RoundedCornerShape(24.dp)),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(
                     text = stringResource(id = R.string.send_forgot_password_email),
-                    color = ButtonTextDark,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )

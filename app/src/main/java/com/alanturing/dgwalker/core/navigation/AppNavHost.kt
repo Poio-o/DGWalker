@@ -77,7 +77,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.Home.route,
+            startDestination = Routes.Login.route,
             modifier = Modifier.padding(innerPadding)
         ) {
                 composable(Routes.Login.route) {

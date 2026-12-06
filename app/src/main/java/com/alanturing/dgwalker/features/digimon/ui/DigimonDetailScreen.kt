@@ -24,6 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -50,10 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
 import com.alanturing.dgwalker.features.digimon.ui.components.FeedBottomSheet
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
 
@@ -93,7 +90,7 @@ fun DigimonDetailScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = ElectricCyan)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else {
             Column(
@@ -115,14 +112,14 @@ fun DigimonDetailScreen(
                             .size(44.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { onNavigateBack() },
-                        color = CardBackground,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+                        color = MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.arrow_back_icon),
+                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_back,
                                 contentDescription = stringResource(id = R.string.back),
-                                tint = ElectricCyan,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -145,14 +142,14 @@ fun DigimonDetailScreen(
                             .clickable(enabled = selectedIndex > 0) {
                                 if (selectedIndex > 0) selectedIndex--
                             },
-                        color = if (selectedIndex > 0) CardBackground else Color.Transparent,
-                        border = if (selectedIndex > 0) androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder) else null
+                        color = if (selectedIndex > 0) MaterialTheme.colorScheme.surface else Color.Transparent,
+                        border = if (selectedIndex > 0) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.arrow_back_ios_icon),
+                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_back_ios,
                                 contentDescription = null,
-                                tint = if (selectedIndex > 0) ElectricCyan else Color.Transparent,
+                                tint = if (selectedIndex > 0) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -186,14 +183,14 @@ fun DigimonDetailScreen(
                             .clickable(enabled = selectedIndex < team.size - 1) {
                                 if (selectedIndex < team.size - 1) selectedIndex++
                             },
-                        color = if (selectedIndex < team.size - 1) CardBackground else Color.Transparent,
-                        border = if (selectedIndex < team.size - 1) androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder) else null
+                        color = if (selectedIndex < team.size - 1) MaterialTheme.colorScheme.surface else Color.Transparent,
+                        border = if (selectedIndex < team.size - 1) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.arrow_forward_ios_icon),
+                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_forward_ios,
                                 contentDescription = null,
-                                tint = if (selectedIndex < team.size - 1) ElectricCyan else Color.Transparent,
+                                tint = if (selectedIndex < team.size - 1) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -211,13 +208,13 @@ fun DigimonDetailScreen(
                         text = currentDigimon.nickname,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = stringResource(id = R.string.edit_nickname),
-                        tint = ElectricCyan,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(24.dp)
                             .clickable {
@@ -234,8 +231,8 @@ fun DigimonDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp)),
-                    color = CardBackground,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+                    color = MaterialTheme.colorScheme.surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Row(
                         modifier = Modifier
@@ -246,7 +243,7 @@ fun DigimonDetailScreen(
                     ) {
                         Text(
                             text = stringResource(id = R.string.activate_on_home),
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp
                         )
@@ -258,10 +255,10 @@ fun DigimonDetailScreen(
                                 }
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = ElectricCyan,
-                                uncheckedThumbColor = InputPlaceholder,
-                                uncheckedTrackColor = Color(0xFF0D253A)
+                                checkedThumbColor = MaterialTheme.colorScheme.surface,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
                             )
                         )
                     }
@@ -277,7 +274,7 @@ fun DigimonDetailScreen(
                         .height(50.dp)
                         .clip(RoundedCornerShape(16.dp)),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ElectricCyan
+                        containerColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
                     Row(
@@ -285,15 +282,15 @@ fun DigimonDetailScreen(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.feed_icon),
+                            imageVector = com.alanturing.dgwalker.core.ui.icons.feed_icon,
                             contentDescription = null,
-                            tint = Color(0xFF030D1A),
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(id = R.string.feed_digimon),
-                            color = Color(0xFF030D1A),
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -311,10 +308,10 @@ fun DigimonDetailScreen(
         if (showRenameDialog && currentDigimon != null) {
             AlertDialog(
                 onDismissRequest = { showRenameDialog = false },
-                title = { Text(stringResource(id = R.string.edit_nickname), color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(id = R.string.edit_nickname), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
                 text = {
                     Column {
-                        Text(stringResource(id = R.string.enter_new_nickname, currentDigimon.speciesName), color = InputPlaceholder)
+                        Text(stringResource(id = R.string.enter_new_nickname, currentDigimon.speciesName), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(12.dp))
                         OutlinedTextField(
                             value = newNicknameInput,
@@ -331,15 +328,15 @@ fun DigimonDetailScreen(
                             showRenameDialog = false
                         }
                     ) {
-                        Text(stringResource(id = R.string.save), color = ElectricCyan, fontWeight = FontWeight.Bold)
+                        Text(stringResource(id = R.string.save), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showRenameDialog = false }) {
-                        Text(stringResource(id = R.string.cancel), color = InputPlaceholder)
+                        Text(stringResource(id = R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                containerColor = CardBackground
+                containerColor = MaterialTheme.colorScheme.surface
             )
         }
 
@@ -362,8 +359,8 @@ fun DigimonStatsCard(digimon: com.alanturing.dgwalker.features.domain.model.Digi
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp)),
-        color = CardBackground,
-        border = androidx.compose.foundation.BorderStroke(1.dp, NeonBlueBorder)
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -372,7 +369,7 @@ fun DigimonStatsCard(digimon: com.alanturing.dgwalker.features.domain.model.Digi
         ) {
             Text(
                 text = stringResource(id = R.string.details_and_status),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             )
@@ -383,8 +380,8 @@ fun DigimonStatsCard(digimon: com.alanturing.dgwalker.features.domain.model.Digi
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(stringResource(id = R.string.species_format, digimon.speciesName), color = InputPlaceholder, fontSize = 14.sp)
-                Text(stringResource(id = R.string.level_format, digimon.level), color = ElectricCyan, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(stringResource(id = R.string.species_format, digimon.speciesName), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                Text(stringResource(id = R.string.level_format, digimon.level), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -393,21 +390,26 @@ fun DigimonStatsCard(digimon: com.alanturing.dgwalker.features.domain.model.Digi
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(stringResource(id = R.string.generation_format, digimon.generation), color = InputPlaceholder, fontSize = 14.sp)
-                Text(stringResource(id = R.string.type_format, digimon.type), color = InputPlaceholder, fontSize = 14.sp)
+                Text(stringResource(id = R.string.generation_format, digimon.generation), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                Text(stringResource(id = R.string.type_format, digimon.type), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(stringResource(id = R.string.hunger_label), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(id = R.string.hunger_label), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Spacer(modifier = Modifier.height(4.dp))
             StatusIndicator(progress = digimon.hunger / 100f, height = 8.dp)
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text(stringResource(id = R.string.friendship_label), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(id = R.string.friendship_label), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Spacer(modifier = Modifier.height(4.dp))
-            StatusIndicator(progress = digimon.friendship / 100f, height = 8.dp, progressColor = Color(0xFFFFB74D))
+            StatusIndicator(
+                progress = digimon.friendship / 100f,
+                height = 8.dp,
+                progressColor = MaterialTheme.colorScheme.secondary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
         }
     }
 }
