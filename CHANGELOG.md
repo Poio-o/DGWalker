@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.4.1 - Sincronización Automática en Segundo Plano con WorkManager [SUB-18-1, SUB-18-2]
+
+### Añadido
+- `SyncWorker` implementado con `@HiltWorker` y corrutinas (`CoroutineWorker`) para la sincronización automática en segundo plano del equipo de Digimon y el inventario utilizando repositorios inyectados
+- `SyncScheduler` para la configuración y encolado de tareas con restricciones de red (`NetworkType.CONNECTED`), soportando tareas periódicas y de ejecución única
+- Configuración de `DGWalkerApplication` como `Configuration.Provider` para integrar Hilt WorkManager (`HiltWorkerFactory`) y programar la sincronización periódica en el arranque de la aplicación
+
+### Archivos creados
+- `app/src/main/java/com/alanturing/dgwalker/core/worker/SyncWorker.kt` - Worker de sincronización en segundo plano con Hilt
+- `app/src/main/java/com/alanturing/dgwalker/core/worker/SyncScheduler.kt` - Planificador de tareas con restricciones de red
+
+### Archivos modificados
+- `app/build.gradle.kts` - Adición de dependencias de WorkManager e Hilt Work (`work-runtime-ktx`, `hilt-work`, `hilt-compiler`)
+- `app/src/main/java/com/alanturing/dgwalker/DGWalkerApplication.kt` - Implementación de `Configuration.Provider` y arranque de sincronización en `onCreate()`
+- `CHANGELOG.md` - Registro de cambios del proyecto Android
+
+---
+
 ## v0.4.0 - Sistema de Audio y Efectos de Sonido (SoundManager) [SUB-12-2 & SUB-12-3]
 
 ### Añadido
@@ -179,7 +197,7 @@
 - `app/build.gradle.kts` - Inclusión de dependencias de Retrofit, OkHttp y DataStore
 - `app/src/main/java/com/alanturing/dgwalker/features/data/model/User.kt` - Adaptación del modelo de dominio `User`
 - `app/src/main/java/com/alanturing/dgwalker/features/domain/repository/AuthService.kt` - Definición del contrato con soporte para `getProfile`
-- `app/src/main/java/com/alanturing/dgwalker/features/di/AuthModel.kt` - Actualización de inyección para usar `AuthRepositoryImpl`
+- `app/src/main/java/com/alanturing/dgwalker/features/di/AuthModel.kt` - Implementación del inyector Hilt
 - `app/src/main/java/com/alanturing/dgwalker/features/auth/ui/LoginViewModel.kt` - Integración con el flujo remoto de login y propagación de errores
 - `app/src/main/java/com/alanturing/dgwalker/features/auth/ui/RegisterViewModel.kt` - Integración con el flujo remoto de registro, validaciones de campo y propagación de errores
 - `app/src/main/java/com/alanturing/dgwalker/features/auth/ui/LoginScreen.kt` - Renderizado reactivo con `collectAsStateWithLifecycle()` e indicador de carga
