@@ -6,6 +6,7 @@ import com.alanturing.dgwalker.features.domain.model.Digimon
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
 import com.alanturing.dgwalker.features.data.remote.dto.DigimonRemoteDto
 import com.alanturing.dgwalker.features.data.remote.dto.InventoryRemoteDto
+import com.alanturing.dgwalker.features.domain.model.categorizeCategory
 
 fun LocalDigimonEntity.toDomain(): Digimon = Digimon(
     id = digimonId,
@@ -172,10 +173,13 @@ fun InventoryRemoteDto.toEntity(): LocalItemEntity {
         else -> ""
     }
 
+    val rawCategory = itemDetail?.category ?: ""
+    val resolvedCategory = categorizeCategory(rawCategory, itemId, itemDetail?.name ?: "")
+
     return LocalItemEntity(
         itemId = itemId,
         name = itemDetail?.name ?: itemId,
-        category = itemDetail?.category ?: "FOOD",
+        category = resolvedCategory,
         quantity = quantity,
         iconUrl = resolvedIconUrl,
         description = itemDetail?.description ?: "",
