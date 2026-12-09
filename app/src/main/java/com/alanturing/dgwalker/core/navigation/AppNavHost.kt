@@ -24,6 +24,7 @@ import com.alanturing.dgwalker.features.exchange.ui.ExchangePrepareScreen
 import com.alanturing.dgwalker.features.exchange.ui.ExchangeQrScreen
 import com.alanturing.dgwalker.features.exchange.ui.ExchangeResultScreen
 import com.alanturing.dgwalker.features.friends.ui.FriendAddScreen
+import com.alanturing.dgwalker.features.friends.ui.FriendDetailScreen
 import com.alanturing.dgwalker.features.friends.ui.FriendListScreen
 import com.alanturing.dgwalker.features.home.ui.HomeScreen
 import com.alanturing.dgwalker.features.items.ui.ItemsScreen
@@ -127,8 +128,6 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 composable(Routes.FriendList.route) {
                     FriendListScreen(
                         onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) },
-                        onNavigateToItems = { navController.navigate(Routes.Items.route) },
                         onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) },
                         onNavigateToFriendAdd = { navController.navigate(Routes.FriendAdd.route) }
                     )
@@ -136,10 +135,6 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
                 composable(Routes.FriendAdd.route) {
                     FriendAddScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) },
-                        onNavigateToItems = { navController.navigate(Routes.Items.route) },
-                        onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) },
                         onNavigateToFriendList = { navController.navigate(Routes.FriendList.route) }
                     )
                 }
@@ -211,6 +206,35 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                         onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) }
                     )
                 }
+
+            composable(Routes.Profile.route) {
+                ProfileScreen(
+                    onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                    onNavigateToSettings = { navController.navigate(Routes.Settings.route) },
+                    onNavigateToFriends = { navController.navigate(Routes.FriendList.route) }
+                )
+            }
+
+            composable(Routes.FriendList.route) {
+                FriendListScreen(
+                    onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                    onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) },
+                    onNavigateToFriendAdd = { navController.navigate(Routes.FriendAdd.route) },
+                    onNavigateToFriendDetail = { uid -> navController.navigate("FriendDetailScreen/$uid") }
+                )
+            }
+
+            composable(
+                route = "FriendDetailScreen/{friendUid}",
+                arguments = listOf(navArgument("friendUid") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val uid = backStackEntry.arguments?.getString("friendUid") ?: ""
+                FriendDetailScreen(
+                    friendUid = uid,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) }
+                )
+            }
             }
         }
     }

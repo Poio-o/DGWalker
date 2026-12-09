@@ -2,7 +2,9 @@ package com.alanturing.dgwalker.features.di
 
 import com.alanturing.dgwalker.features.data.repository.DigimonRepositoryImpl
 import com.alanturing.dgwalker.features.data.repository.InventoryRepositoryImpl
+import com.alanturing.dgwalker.features.data.repository.LocalFriendRepositoryImpl
 import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.features.domain.repository.FriendRepository
 import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
 import dagger.Binds
 import dagger.Module
@@ -21,4 +23,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindInventoryRepository(impl: InventoryRepositoryImpl): InventoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFriendRepository(impl: LocalFriendRepositoryImpl): FriendRepository
 }
