@@ -11,7 +11,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.navigation
 import com.alanturing.dgwalker.core.ui.components.BottomNavBar
 import com.alanturing.dgwalker.core.ui.components.BottomNavItem
 import com.alanturing.dgwalker.features.auth.ui.ForgotPasswordScreen
@@ -167,9 +166,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
                 composable(Routes.Items.route) {
                     ItemsScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) },
-                        onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) }
+                        onNavigateToHome = { navController.navigate(Routes.Home.route) }
                     )
                 }
 
