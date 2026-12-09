@@ -11,32 +11,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CompareArrows
-import androidx.compose.material.icons.outlined.Backpack
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.alanturing.dgwalker.core.audio.SoundManager
+import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.navigation.Routes
-import com.alanturing.dgwalker.core.ui.theme.BottomNavBackground
+import com.alanturing.dgwalker.core.ui.icons.backpack
+import com.alanturing.dgwalker.core.ui.icons.grid_icon
+import com.alanturing.dgwalker.core.ui.icons.home_icon
+import com.alanturing.dgwalker.core.ui.icons.trading_icon
 import com.alanturing.dgwalker.core.ui.theme.DGWalkerTheme
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
+import dagger.hilt.EntryPoints
 
-enum class BottomNavItem(val route: String, val icon: ImageVector, val contentDescription: String) {
-    HOME(Routes.Home.route, Icons.Outlined.Home, "Home"),
-    DIGIMON(Routes.Digimon.route, Icons.Outlined.GridView, "Digimon"),
-    ITEMS(Routes.Items.route, Icons.Outlined.Backpack, "Items"),
-    EXCHANGE(Routes.ExchangePrepare.route, Icons.AutoMirrored.Outlined.CompareArrows, "Exchange")
+enum class BottomNavItem(val route: String, val imageVector: ImageVector, val contentDescription: String) {
+    HOME(Routes.Home.route, home_icon, "Home"),
+    DIGIMON(Routes.Digimon.route, grid_icon, "Digimon"),
+    ITEMS(Routes.Items.route, backpack, "Items"),
+    EXCHANGE(Routes.ExchangePrepare.route, trading_icon, "Exchange")
 }
 
 @Composable
@@ -45,11 +46,16 @@ fun BottomNavBar(
     onItemSelected: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val soundManager = remember {
+        EntryPoints.get(context.applicationContext, SoundManagerEntryPoint::class.java).soundManager()
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
-        color = BottomNavBackground
+        color = MaterialTheme.colorScheme.surface
     ) {
         Row(
             modifier = Modifier
@@ -62,9 +68,9 @@ fun BottomNavBar(
             BottomNavItem.entries.forEach { item ->
                 val isSelected = item == selectedItem
 
-                val itemBg = if (isSelected) Color(0xFF0F3150) else Color(0x1A00E5FF)
-                val borderColor = if (isSelected) ElectricCyan else Color(0x228CA7C2)
-                val iconTint = if (isSelected) ElectricCyan else InputPlaceholder
+                val itemBg = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                val iconTint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
 
                 Box(
                     modifier = Modifier
@@ -76,11 +82,14 @@ fun BottomNavBar(
                             color = borderColor,
                             shape = RoundedCornerShape(16.dp)
                         )
-                        .clickable { onItemSelected(item) },
+                        .clickable {
+                            soundManager.playSfx(SoundManager.SfxType.CLICK)
+                            onItemSelected(item)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = item.icon,
+                        imageVector = item.imageVector,
                         contentDescription = item.contentDescription,
                         tint = iconTint,
                         modifier = Modifier.size(28.dp)

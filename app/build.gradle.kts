@@ -56,14 +56,25 @@ dependencies {
         implementation(libs.retrofit.converter.gson)
         implementation(libs.okhttp.logging)
         implementation(libs.androidx.datastore.preferences)
+        implementation("io.coil-kt:coil-compose:2.7.0")
         testImplementation(libs.junit)
+        testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
         androidTestImplementation(platform(libs.androidx.compose.bom))
         androidTestImplementation(libs.androidx.compose.ui.test.junit4)
         androidTestImplementation(libs.androidx.espresso.core)
         androidTestImplementation(libs.androidx.junit)
         debugImplementation(libs.androidx.compose.ui.test.manifest)
         debugImplementation(libs.androidx.compose.ui.tooling)
+
+    //Hilt
         implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
         implementation("com.google.dagger:hilt-android:2.60.1")
         ksp("com.google.dagger:hilt-android-compiler:2.60.1")
+
+    //Room
+        implementation("androidx.room3:room3-runtime:3.0.3")
+        ksp("androidx.room3:room3-compiler:3.0.3")
+
+    //Accompanist
+    implementation("com.google.accompanist:accompanist-permissions:0.37.3")
     }

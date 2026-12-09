@@ -37,7 +37,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -51,14 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.theme.ButtonGradientBottom
-import com.alanturing.dgwalker.core.ui.theme.ButtonGradientTop
-import com.alanturing.dgwalker.core.ui.theme.ButtonTextDark
-import com.alanturing.dgwalker.core.ui.theme.CardBackground
-import com.alanturing.dgwalker.core.ui.theme.ElectricCyan
-import com.alanturing.dgwalker.core.ui.theme.InputPlaceholder
-import com.alanturing.dgwalker.core.ui.theme.InputTextWhite
-import com.alanturing.dgwalker.core.ui.theme.NeonBlueBorder
+import com.alanturing.dgwalker.core.ui.icons.person_icon
 
 @Composable
 fun LoginScreen(
@@ -121,26 +113,26 @@ fun LoginScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.user_or_gmail_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -153,14 +145,14 @@ fun LoginScreen(
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.insert_password_label),
-                        color = InputPlaceholder
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
                         contentDescription = null,
-                        tint = InputPlaceholder
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 visualTransformation = PasswordVisualTransformation(),
@@ -168,13 +160,13 @@ fun LoginScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    disabledContainerColor = CardBackground,
-                    focusedBorderColor = ElectricCyan,
-                    unfocusedBorderColor = NeonBlueBorder,
-                    focusedTextColor = InputTextWhite,
-                    unfocusedTextColor = InputTextWhite
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -210,32 +202,28 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            val buttonBrush = Brush.verticalGradient(
-                colors = listOf(ButtonGradientTop, ButtonGradientBottom)
-            )
-
             Button(
                 onClick = { viewModel.login() },
                 enabled = !uiState.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(buttonBrush),
+                    .clip(RoundedCornerShape(24.dp)),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 if (uiState.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = ButtonTextDark,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         strokeWidth = 2.dp
                     )
                 } else {
                     Text(
                         text = stringResource(id = R.string.login_button),
-                        color = ButtonTextDark,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -248,7 +236,7 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SocialIconButton(icon = Icons.Default.Person)
+                SocialIconButton(icon = person_icon)
             }
         }
     }
@@ -256,23 +244,19 @@ fun LoginScreen(
 
 @Composable
 fun SocialIconButton(icon: ImageVector) {
-    Surface(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape),
-        color = Color.White,
-        tonalElevation = 4.dp
-    ) {
+    val iconModifier = Modifier.size(48.dp)
+        .clip(CircleShape)
+        .background(MaterialTheme.colorScheme.onBackground)
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = ButtonTextDark,
-                modifier = Modifier.size(24.dp)
+                tint = MaterialTheme.colorScheme.background,
+                modifier = iconModifier
             )
         }
     }
-}
+

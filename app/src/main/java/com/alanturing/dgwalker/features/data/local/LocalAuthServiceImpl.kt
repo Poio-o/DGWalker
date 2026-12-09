@@ -7,7 +7,8 @@ private data class LocalUserData(
     val uid: String,
     val username: String,
     val email: String,
-    val password: String
+    val password: String,
+    val bio: String? = null
 )
 
 private val users = mutableListOf(
@@ -20,7 +21,7 @@ class LocalAuthServiceImpl : AuthService {
             (it.email == userOrEmail || it.username == userOrEmail) && it.password == pass
         }
         return if (user != null) {
-            Result.success(User(user.uid, user.username, user.email))
+            Result.success(User(user.uid, user.username, user.email, bio = user.bio))
         } else {
             Result.failure(Exception("Invalid credentials"))
         }
@@ -45,14 +46,14 @@ class LocalAuthServiceImpl : AuthService {
                 password = password
             )
             users.add(newUser)
-            Result.success(User(newUser.uid, newUser.username, newUser.email))
+            Result.success(User(newUser.uid, newUser.username, newUser.email, bio = newUser.bio))
         }
     }
 
     override suspend fun getProfile(): Result<User> {
         val firstUser = users.firstOrNull()
         return if (firstUser != null) {
-            Result.success(User(firstUser.uid, firstUser.username, firstUser.email))
+            Result.success(User(firstUser.uid, firstUser.username, firstUser.email, bio = firstUser.bio))
         } else {
             Result.failure(Exception("No user profile found"))
         }
