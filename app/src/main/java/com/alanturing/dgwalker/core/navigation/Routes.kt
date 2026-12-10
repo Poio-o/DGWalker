@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 sealed class Routes(val route: String) {
 
     @Serializable
+    object Splash : Routes("SplashScreen")
+    @Serializable
     object Home : Routes("HomeScreen")
     @Serializable
     object Settings : Routes("SettingsScreen")

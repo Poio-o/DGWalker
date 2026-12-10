@@ -16,6 +16,7 @@ import com.alanturing.dgwalker.core.ui.components.BottomNavItem
 import com.alanturing.dgwalker.features.auth.ui.ForgotPasswordScreen
 import com.alanturing.dgwalker.features.auth.ui.LoginScreen
 import com.alanturing.dgwalker.features.auth.ui.RegisterScreen
+import com.alanturing.dgwalker.features.auth.ui.SplashScreen
 import com.alanturing.dgwalker.features.digimon.ui.DigimonDetailScreen
 import com.alanturing.dgwalker.features.digimon.ui.DigimonScreen
 import com.alanturing.dgwalker.features.exchange.ui.ExchangeConfirmationScreen
@@ -77,9 +78,24 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.Login.route,
+            startDestination = Routes.Splash.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+                composable(Routes.Splash.route) {
+                    SplashScreen(
+                        onNavigateToHome = {
+                            navController.navigate(Routes.Home.route) {
+                                popUpTo(Routes.Splash.route) { inclusive = true }
+                            }
+                        },
+                        onNavigateToLogin = {
+                            navController.navigate(Routes.Login.route) {
+                                popUpTo(Routes.Splash.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
                 composable(Routes.Login.route) {
                     LoginScreen(
                         onNavigateToHome = { navController.navigate(Routes.Home.route) {
