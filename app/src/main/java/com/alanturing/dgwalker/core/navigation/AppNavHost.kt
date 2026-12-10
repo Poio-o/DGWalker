@@ -78,9 +78,24 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.Login.route,
+            startDestination = Routes.Splash.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+                composable(Routes.Splash.route) {
+                    SplashScreen(
+                        onNavigateToHome = {
+                            navController.navigate(Routes.Home.route) {
+                                popUpTo(Routes.Splash.route) { inclusive = true }
+                            }
+                        },
+                        onNavigateToLogin = {
+                            navController.navigate(Routes.Login.route) {
+                                popUpTo(Routes.Splash.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
                 composable(Routes.Login.route) {
                     LoginScreen(
                         onNavigateToHome = { navController.navigate(Routes.Home.route) {

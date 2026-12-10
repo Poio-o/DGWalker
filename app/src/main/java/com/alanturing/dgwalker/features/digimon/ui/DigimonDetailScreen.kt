@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +51,7 @@ import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
 import com.alanturing.dgwalker.features.digimon.ui.components.FeedBottomSheet
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
+import com.alanturing.dgwalker.core.ui.icons.edit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -212,7 +211,7 @@ fun DigimonDetailScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = edit,
                         contentDescription = stringResource(id = R.string.edit_nickname),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier

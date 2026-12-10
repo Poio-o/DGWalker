@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -38,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.ui.icons.arrow_back
+import com.alanturing.dgwalker.core.ui.icons.search
 
 @Composable
 fun FriendAddScreen(
@@ -97,7 +96,7 @@ fun FriendAddScreen(
                     onClick = { viewModel.search() },
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Default.Search, contentDescription = "Buscar")
+                    Icon(search, contentDescription = "Buscar")
                 }
             }
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alanturing.dgwalker.R
+import com.alanturing.dgwalker.core.ui.icons.person_icon
 
 @Composable
 fun ForgotPasswordScreen(
@@ -102,7 +103,7 @@ fun ForgotPasswordScreen(
                 },
                 trailingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        imageVector = person_icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

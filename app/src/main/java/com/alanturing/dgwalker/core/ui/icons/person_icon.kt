@@ -18,8 +18,8 @@ public val person_icon: ImageVector
     _person =
       ImageVector.Builder(
           name = "person",
-          defaultWidth = 8.dp,
-          defaultHeight = 8.dp,
+          defaultWidth = 24.dp,
+          defaultHeight = 24.dp,
           viewportWidth = 24f,
           viewportHeight = 24f,
         )

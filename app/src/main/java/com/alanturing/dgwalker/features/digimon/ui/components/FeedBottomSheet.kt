@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
+import com.alanturing.dgwalker.core.ui.icons.feed_icon
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,8 +134,8 @@ fun InventoryItemRow(
                 AsyncImage(
                     model = item.iconUrl,
                     contentDescription = item.name,
-                    error = painterResource(id = R.drawable.feed_icon),
-                    placeholder = painterResource(id = R.drawable.feed_icon),
+                    error = rememberVectorPainter(feed_icon),
+                    placeholder = rememberVectorPainter(feed_icon),
                     modifier = Modifier.size(48.dp)
                 )
             } else {

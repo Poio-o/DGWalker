@@ -22,10 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Pets
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +55,10 @@ import com.alanturing.dgwalker.core.ui.icons.arrow_back
 import com.alanturing.dgwalker.features.domain.model.FavoriteDigimonItem
 import com.alanturing.dgwalker.features.domain.model.Friend
 import com.alanturing.dgwalker.features.profile.ui.MiniPartnerCircle
+import com.alanturing.dgwalker.core.ui.icons.delete
+import com.alanturing.dgwalker.core.ui.icons.more_horiz
+import com.alanturing.dgwalker.core.ui.icons.pets
+import com.alanturing.dgwalker.core.ui.icons.qr_code_scanner
 import dagger.hilt.EntryPoints
 
 @Composable
@@ -129,7 +129,7 @@ fun FriendDetailScreen(
                         modifier = Modifier.weight(1f)
                     )
                     FriendStatCard(
-                        icon = Icons.Default.Pets,
+                        icon = pets,
                         label = "Equipo activo",
                         value = "${f.teamSprites.size}/4",
                         modifier = Modifier.weight(1f)
@@ -156,7 +156,7 @@ fun FriendDetailScreen(
                     ),
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
                 ) {
-                    Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(qr_code_scanner, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "Intercambiar por NFC / QR",
@@ -180,7 +180,7 @@ fun FriendDetailScreen(
                     ),
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error)
                 ) {
-                    Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "Eliminar amigo",
@@ -227,7 +227,7 @@ private fun FriendProfileCard(friend: Friend, modifier: Modifier = Modifier) {
                         modifier = Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.MoreHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Icon(more_horiz, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(

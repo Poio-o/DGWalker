@@ -20,13 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Pets
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -63,6 +56,12 @@ import com.alanturing.dgwalker.core.audio.SoundManager
 import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.ui.icons.arrow_back
 import com.alanturing.dgwalker.features.domain.model.FavoriteDigimonItem
+import com.alanturing.dgwalker.core.ui.icons.settings
+import com.alanturing.dgwalker.core.ui.icons.directions_walk
+import com.alanturing.dgwalker.core.ui.icons.edit
+import com.alanturing.dgwalker.core.ui.icons.group
+import com.alanturing.dgwalker.core.ui.icons.more_horiz
+import com.alanturing.dgwalker.core.ui.icons.pets
 import dagger.hilt.EntryPoints
 
 @Composable
@@ -142,7 +141,7 @@ fun ProfileScreenContent(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    TopIconButton(Icons.Default.Settings, stringResource(R.string.settings_title), onNavigateToSettings)
+                    TopIconButton(settings, stringResource(R.string.settings_title), onNavigateToSettings)
                 }
 
                 ProfileCard(
@@ -159,13 +158,13 @@ fun ProfileScreenContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ProfileStatCard(
-                        icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+                        icon = directions_walk,
                         label = stringResource(id = R.string.digisteps),
                         value = uiState.todaySteps.toString(),
                         modifier = Modifier.weight(1f)
                     )
                     ProfileStatCard(
-                        icon = Icons.Default.Pets,
+                        icon = pets,
                         label = "Equipo activo",
                         value = "${uiState.teamSprites.size}/4",
                         modifier = Modifier.weight(1f)
@@ -189,7 +188,7 @@ fun ProfileScreenContent(
                     ),
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
                 ) {
-                    Icon(Icons.Default.Group, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(group, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(id = R.string.friend_list),
@@ -262,7 +261,7 @@ fun ProfileCard(uiState: ProfileUiState, onEditClick: () -> Unit, modifier: Modi
                         modifier = Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.MoreHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Icon(more_horiz, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
@@ -323,7 +322,7 @@ fun ProfileCard(uiState: ProfileUiState, onEditClick: () -> Unit, modifier: Modi
                     Text(uiState.username, color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Icon(
-                    imageVector = Icons.Default.Edit,
+                    imageVector = edit,
                     contentDescription = stringResource(id = R.string.edit_nickname),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp).clickable { onEditClick() }

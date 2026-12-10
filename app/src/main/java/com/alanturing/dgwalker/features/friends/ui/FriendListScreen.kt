@@ -19,10 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +47,9 @@ import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.ui.icons.arrow_back
 import com.alanturing.dgwalker.core.ui.icons.trading_icon
 import com.alanturing.dgwalker.features.domain.model.Friend
+import com.alanturing.dgwalker.core.ui.icons.check
+import com.alanturing.dgwalker.core.ui.icons.close
+import com.alanturing.dgwalker.core.ui.icons.person_add
 import dagger.hilt.EntryPoints
 
 @Composable
@@ -121,7 +120,7 @@ fun FriendListScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.PersonAdd, contentDescription = "Añadir amigo", tint = MaterialTheme.colorScheme.primary)
+                        Icon(person_add, contentDescription = "Añadir amigo", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -188,10 +187,10 @@ fun FriendListScreen(
                                 }
                                 Row {
                                     IconButton(onClick = { viewModel.acceptRequest(req.requestId) }) {
-                                        Icon(Icons.Default.Check, contentDescription = "Aceptar", tint = Color(0xFF4CAF50))
+                                        Icon(check, contentDescription = "Aceptar", tint = Color(0xFF4CAF50))
                                     }
                                     IconButton(onClick = { viewModel.rejectRequest(req.requestId) }) {
-                                        Icon(Icons.Default.Close, contentDescription = "Rechazar", tint = MaterialTheme.colorScheme.error)
+                                        Icon(close, contentDescription = "Rechazar", tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }

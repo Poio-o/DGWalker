@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +57,7 @@ import com.alanturing.dgwalker.core.ui.icons.fastfood
 import com.alanturing.dgwalker.core.ui.icons.inventory_2
 import com.alanturing.dgwalker.core.ui.icons.save
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.ui.icons.delete
 import dagger.hilt.EntryPoints
 
 fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.ImageVector {
@@ -349,7 +348,7 @@ fun ItemsScreen(
                             contentColor = MaterialTheme.colorScheme.onErrorContainer
                         )
                     ) {
-                        Icon(Icons.Default.DeleteOutline, contentDescription = null)
+                        Icon(delete, contentDescription = null)
                         Spacer(modifier = Modifier.size(8.dp))
                         Text("Descartar 1 unidad", fontWeight = FontWeight.Bold)
                     }
