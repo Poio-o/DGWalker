@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -184,14 +185,17 @@ fun MainDigimonSection(digimon: Digimon) {
                     contentDescription = digimon.nickname,
                     modifier = Modifier
                         .size(180.dp)
-                        .padding(bottom = 20.dp),
+                        .align(Alignment.BottomCenter)
+                        .offset(y = (3).dp),
                     contentScale = ContentScale.Fit
                 )
             } else {
                 Text(
                     text = "👾",
                     fontSize = 90.sp,
-                    modifier = Modifier.padding(bottom = 20.dp)
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset(y = (-10).dp)
                 )
             }
         }
