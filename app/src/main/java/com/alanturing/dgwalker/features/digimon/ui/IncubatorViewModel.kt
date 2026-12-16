@@ -2,8 +2,8 @@ package com.alanturing.dgwalker.features.digimon.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alanturing.dgwalker.features.data.local.db.entities.LocalIncubatorSlotEntity
-import com.alanturing.dgwalker.features.domain.repository.IncubatorRepository
+import com.alanturing.dgwalker.core.data.local.db.entities.LocalIncubatorSlotEntity
+import com.alanturing.dgwalker.core.domain.repository.IncubatorRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

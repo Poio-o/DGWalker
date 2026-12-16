@@ -2,12 +2,12 @@ package com.alanturing.dgwalker.core.service
 
 import android.content.Context
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.features.data.local.TokenManager
-import com.alanturing.dgwalker.features.domain.model.InventoryItem
-import com.alanturing.dgwalker.features.domain.model.WalkRewardResult
-import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
-import com.alanturing.dgwalker.features.domain.repository.IncubatorRepository
-import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.data.local.TokenManager
+import com.alanturing.dgwalker.core.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.domain.model.WalkRewardResult
+import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.core.domain.repository.IncubatorRepository
+import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex

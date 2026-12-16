@@ -2,10 +2,10 @@ package com.alanturing.dgwalker.features.profile.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alanturing.dgwalker.features.data.local.TokenManager
-import com.alanturing.dgwalker.features.domain.model.FavoriteDigimonItem
-import com.alanturing.dgwalker.features.domain.repository.AuthService
-import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.core.data.local.TokenManager
+import com.alanturing.dgwalker.core.domain.model.FavoriteDigimonItem
+import com.alanturing.dgwalker.core.domain.repository.AuthService
+import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

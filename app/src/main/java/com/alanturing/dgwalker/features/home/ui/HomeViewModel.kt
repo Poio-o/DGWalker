@@ -4,11 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alanturing.dgwalker.core.audio.SoundManager
 import com.alanturing.dgwalker.core.service.StepRewardProcessor
-import com.alanturing.dgwalker.features.data.local.TokenManager
-import com.alanturing.dgwalker.features.domain.model.Digimon
-import com.alanturing.dgwalker.features.domain.model.InventoryItem
-import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
-import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.data.local.TokenManager
+import com.alanturing.dgwalker.core.domain.model.Digimon
+import com.alanturing.dgwalker.core.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

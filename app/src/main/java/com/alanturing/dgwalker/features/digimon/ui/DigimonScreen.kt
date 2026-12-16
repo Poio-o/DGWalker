@@ -48,8 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.ui.icons.backpack
-import com.alanturing.dgwalker.features.data.local.db.entities.LocalIncubatorSlotEntity
-import com.alanturing.dgwalker.features.domain.model.Digimon
+import com.alanturing.dgwalker.core.data.local.db.entities.LocalIncubatorSlotEntity
+import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
 
 enum class DigimonTab { TEAM, EGGS }

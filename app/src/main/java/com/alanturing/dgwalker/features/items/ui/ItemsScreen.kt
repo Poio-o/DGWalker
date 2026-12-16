@@ -56,9 +56,9 @@ import com.alanturing.dgwalker.core.ui.icons.eyeglasses_2
 import com.alanturing.dgwalker.core.ui.icons.fastfood
 import com.alanturing.dgwalker.core.ui.icons.inventory_2
 import com.alanturing.dgwalker.core.ui.icons.save
-import com.alanturing.dgwalker.features.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.domain.model.InventoryItem
 import com.alanturing.dgwalker.core.ui.icons.delete
-import com.alanturing.dgwalker.features.domain.model.resolvedCategory
+import com.alanturing.dgwalker.core.domain.model.resolvedCategory
 import dagger.hilt.EntryPoints
 
 fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.ImageVector {
