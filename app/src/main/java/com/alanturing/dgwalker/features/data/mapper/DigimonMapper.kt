@@ -175,7 +175,7 @@ fun InventoryRemoteDto.toEntity(): LocalItemEntity {
     return LocalItemEntity(
         itemId = itemId,
         name = itemDetail?.name ?: itemId,
-        category = itemDetail?.category ?: "FOOD",
+        category = itemDetail?.category ?: "COMIDA",
         quantity = quantity,
         iconUrl = resolvedIconUrl,
         description = itemDetail?.description ?: "",

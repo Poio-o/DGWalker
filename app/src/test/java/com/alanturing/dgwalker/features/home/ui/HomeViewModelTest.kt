@@ -164,7 +164,7 @@ private class FakeInventoryRepository : InventoryRepository {
             InventoryItem(
                 id = "item_1",
                 name = "Manzana Digimon",
-                category = "Food",
+                category = "COMIDA",
                 quantity = 1,
                 iconUrl = "",
                 description = "Restaura hambre",
