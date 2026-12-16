@@ -34,7 +34,7 @@ object RewardTable {
         DropItemTemplate(
             itemId = "drop_meat_basic",
             name = "Carne Digital",
-            category = "FOOD",
+            category = "COMIDA",
             rarity = DropRarity.COMMON_FOOD,
             description = "Alimento básico encontrado durante el paseo.",
             hungerRestore = 20,
@@ -43,7 +43,7 @@ object RewardTable {
         DropItemTemplate(
             itemId = "drop_digi_apple",
             name = "Manzana Digimon",
-            category = "FOOD",
+            category = "COMIDA",
             rarity = DropRarity.COMMON_FOOD,
             description = "Fruta fresca que recupera hambre y sube la amistad.",
             hungerRestore = 30,
