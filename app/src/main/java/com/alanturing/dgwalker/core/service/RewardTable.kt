@@ -7,8 +7,8 @@ const val EGG_CLOUDINARY_BASE = "https://res.cloudinary.com/mjznyz3n/image/uploa
 object RewardTable {
     const val STEPS_PER_EXP_BLOCK = 500
     const val STEPS_PER_DROP_BLOCK = 1000
-    const val BASE_EXP_PER_BLOCK = 10
-    const val BASE_FRIENDSHIP_PER_BLOCK = 2
+    const val BASE_EXP_PER_BLOCK = 50
+    const val BASE_FRIENDSHIP_PER_BLOCK = 5
 
     fun expRequiredForLevel(level: Int): Int = level.coerceAtLeast(1) * 100
 
