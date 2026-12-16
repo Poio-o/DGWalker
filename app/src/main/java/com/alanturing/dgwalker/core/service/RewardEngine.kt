@@ -11,11 +11,15 @@ import kotlin.random.Random
 class RewardEngine @Inject constructor() {
 
     fun calculateRewards(
-        newSteps: Int,
+        expSteps: Int,
+        dropSteps: Int,
         activeTeam: List<Digimon>,
         rollPercent: (Int) -> Int = { bound -> Random.Default.nextInt(bound) }
     ): WalkRewardResult {
-        if (newSteps < RewardTable.STEPS_PER_EXP_BLOCK || activeTeam.isEmpty()) {
+        val expBlocks = expSteps / RewardTable.STEPS_PER_EXP_BLOCK
+        val dropBlocks = dropSteps / RewardTable.STEPS_PER_DROP_BLOCK
+
+        if ((expBlocks <= 0 && dropBlocks <= 0) || activeTeam.isEmpty()) {
             return WalkRewardResult(
                 processedSteps = 0,
                 digimonResults = emptyList(),
@@ -24,8 +28,6 @@ class RewardEngine @Inject constructor() {
             )
         }
 
-        val expBlocks = newSteps / RewardTable.STEPS_PER_EXP_BLOCK
-        val dropBlocks = newSteps / RewardTable.STEPS_PER_DROP_BLOCK
         val consumedSteps = expBlocks * RewardTable.STEPS_PER_EXP_BLOCK
 
         val orderedTeam = activeTeam.sortedBy { it.slotNumber }
@@ -37,61 +39,65 @@ class RewardEngine @Inject constructor() {
         val digimonResults = mutableListOf<DigimonRewardResult>()
         val levelUps = mutableListOf<LevelUpInfo>()
 
-        for (digimon in orderedTeam) {
-            val isMain = digimon.id == mainDigimonId
-            val expGain = if (isMain) fullExpGain else fullExpGain / 2
-            val friendshipGain = if (isMain) fullFriendshipGain else fullFriendshipGain / 2
+        if (expBlocks > 0) {
+            for (digimon in orderedTeam) {
+                val isMain = digimon.id == mainDigimonId
+                val expGain = if (isMain) fullExpGain else fullExpGain / 2
+                val friendshipGain = if (isMain) fullFriendshipGain else fullFriendshipGain / 2
 
-            var level = digimon.level
-            var currentExp = digimon.currentExp + expGain
+                var level = digimon.level
+                var currentExp = digimon.currentExp + expGain
 
-            while (currentExp >= RewardTable.expRequiredForLevel(level)) {
-                currentExp -= RewardTable.expRequiredForLevel(level)
-                level++
-            }
+                while (currentExp >= RewardTable.expRequiredForLevel(level)) {
+                    currentExp -= RewardTable.expRequiredForLevel(level)
+                    level++
+                }
 
-            val newFriendship = (digimon.friendship + friendshipGain).coerceIn(0, 100)
+                val newFriendship = (digimon.friendship + friendshipGain).coerceIn(0, 100)
 
-            digimonResults += DigimonRewardResult(
-                digimonId = digimon.id,
-                nickname = digimon.nickname,
-                isMainWalker = isMain,
-                expGained = expGain,
-                friendshipGained = friendshipGain,
-                oldLevel = digimon.level,
-                newLevel = level,
-                newCurrentExp = currentExp,
-                newFriendship = newFriendship,
-                stepsAdded = consumedSteps
-            )
-
-            if (level > digimon.level) {
-                levelUps += LevelUpInfo(
+                digimonResults += DigimonRewardResult(
                     digimonId = digimon.id,
                     nickname = digimon.nickname,
+                    isMainWalker = isMain,
+                    expGained = expGain,
+                    friendshipGained = friendshipGain,
                     oldLevel = digimon.level,
-                    newLevel = level
+                    newLevel = level,
+                    newCurrentExp = currentExp,
+                    newFriendship = newFriendship,
+                    stepsAdded = consumedSteps
                 )
+
+                if (level > digimon.level) {
+                    levelUps += LevelUpInfo(
+                        digimonId = digimon.id,
+                        nickname = digimon.nickname,
+                        oldLevel = digimon.level,
+                        newLevel = level
+                    )
+                }
             }
         }
 
         val dropCounts = mutableMapOf<String, DroppedReward>()
-        repeat(dropBlocks) {
-            val rarityRoll = rollPercent(RewardTable.totalWeight)
-            val rarity = RewardTable.rarityForRoll(rarityRoll)
-            val pool = RewardTable.poolForRarity(rarity)
-            val chosen = pool[rollPercent(pool.size)]
+        if (dropBlocks > 0) {
+            repeat(dropBlocks) {
+                val rarityRoll = rollPercent(RewardTable.totalWeight)
+                val rarity = RewardTable.rarityForRoll(rarityRoll)
+                val pool = RewardTable.poolForRarity(rarity)
+                val chosen = pool[rollPercent(pool.size)]
 
-            val existing = dropCounts[chosen.itemId]
-            dropCounts[chosen.itemId] = if (existing == null) {
-                DroppedReward(item = chosen, quantity = 1)
-            } else {
-                existing.copy(quantity = existing.quantity + 1)
+                val existing = dropCounts[chosen.itemId]
+                dropCounts[chosen.itemId] = if (existing == null) {
+                    DroppedReward(item = chosen, quantity = 1)
+                } else {
+                    existing.copy(quantity = existing.quantity + 1)
+                }
             }
         }
 
         return WalkRewardResult(
-            processedSteps = consumedSteps,
+            processedSteps = if (expBlocks > 0) consumedSteps else dropBlocks * RewardTable.STEPS_PER_DROP_BLOCK,
             digimonResults = digimonResults,
             drops = dropCounts.values.toList(),
             levelUps = levelUps

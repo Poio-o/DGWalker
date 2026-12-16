@@ -28,45 +28,57 @@ class StepRewardProcessor @Inject constructor(
 
     suspend operator fun invoke(): WalkRewardResult? = mutex.withLock {
         val currentSteps = tokenManager.getUserStepsSync()
+
         val lastProcessed = tokenManager.getLastProcessedStepsSync()
-
         val safeLastProcessed = if (currentSteps < lastProcessed) 0 else lastProcessed
-        val pendingSteps = currentSteps - safeLastProcessed
+        val pendingExpSteps = currentSteps - safeLastProcessed
+        val expBlocks = pendingExpSteps / RewardTable.STEPS_PER_EXP_BLOCK
 
-        if (pendingSteps < RewardTable.STEPS_PER_EXP_BLOCK) {
+        val lastDrop = tokenManager.getLastDropStepsSync()
+        val safeLastDrop = if (currentSteps < lastDrop) 0 else lastDrop
+        val pendingDropSteps = currentSteps - safeLastDrop
+        val dropBlocks = pendingDropSteps / RewardTable.STEPS_PER_DROP_BLOCK
+
+        if (expBlocks <= 0 && dropBlocks <= 0) {
             return null
         }
 
         val team = digimonRepository.getWalkingTeam().first()
-        val result = rewardEngine.calculateRewards(pendingSteps, team)
+        val result = rewardEngine.calculateRewards(pendingExpSteps, pendingDropSteps, team)
         if (!result.hasRewards) return null
 
-        for (reward in result.digimonResults) {
-            val original = team.find { it.id == reward.digimonId } ?: continue
-            val updated = original.copy(
-                level = reward.newLevel,
-                currentExp = reward.newCurrentExp,
-                friendship = reward.newFriendship,
-                stepsWalked = original.stepsWalked + reward.stepsAdded,
-                expGained = original.expGained + reward.expGained,
-                friendshipGained = original.friendshipGained + reward.friendshipGained
-            )
-            digimonRepository.saveDigimon(updated)
+        if (expBlocks > 0) {
+            for (reward in result.digimonResults) {
+                val original = team.find { it.id == reward.digimonId } ?: continue
+                val updated = original.copy(
+                    level = reward.newLevel,
+                    currentExp = reward.newCurrentExp,
+                    friendship = reward.newFriendship,
+                    stepsWalked = original.stepsWalked + reward.stepsAdded,
+                    expGained = original.expGained + reward.expGained,
+                    friendshipGained = original.friendshipGained + reward.friendshipGained
+                )
+                digimonRepository.saveDigimon(updated)
+            }
+            tokenManager.saveLastProcessedSteps(safeLastProcessed + expBlocks * RewardTable.STEPS_PER_EXP_BLOCK)
         }
 
-        for (drop in result.drops) {
-            inventoryRepository.addOrIncrementItem(
-                InventoryItem(
-                    id = drop.item.itemId,
-                    name = drop.item.name,
-                    category = drop.item.category,
-                    quantity = drop.quantity,
-                    iconUrl = drop.item.iconUrl,
-                    description = drop.item.description,
-                    hungerRestore = drop.item.hungerRestore,
-                    friendshipGain = drop.item.friendshipGain
+        if (dropBlocks > 0) {
+            for (drop in result.drops) {
+                inventoryRepository.addOrIncrementItem(
+                    InventoryItem(
+                        id = drop.item.itemId,
+                        name = drop.item.name,
+                        category = drop.item.category,
+                        quantity = drop.quantity,
+                        iconUrl = drop.item.iconUrl,
+                        description = drop.item.description,
+                        hungerRestore = drop.item.hungerRestore,
+                        friendshipGain = drop.item.friendshipGain
+                    )
                 )
-            )
+            }
+            tokenManager.saveLastDropSteps(safeLastDrop + dropBlocks * RewardTable.STEPS_PER_DROP_BLOCK)
         }
 
         val lastIncubatorSteps = tokenManager.getLastIncubatorStepsSync()

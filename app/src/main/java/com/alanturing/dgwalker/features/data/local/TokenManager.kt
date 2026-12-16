@@ -39,6 +39,7 @@ class TokenManager @Inject constructor(
         private val USER_AVATAR_KEY = stringPreferencesKey("user_avatar")
 
         private val LAST_INCUBATOR_STEPS_KEY = intPreferencesKey("last_incubator_steps")
+        private val LAST_DROP_STEPS_KEY = intPreferencesKey("last_drop_steps")
     }
 
     private fun getTodayDateString(): String = LocalDate.now().toString()
@@ -67,6 +68,7 @@ class TokenManager @Inject constructor(
                 preferences[USER_STEPS_KEY] = 0
                 preferences[LAST_PROCESSED_STEPS_KEY] = 0
                 preferences[LAST_INCUBATOR_STEPS_KEY] = 0
+                preferences[LAST_DROP_STEPS_KEY] = 0
                 wasReset = true
             }
         }
@@ -82,6 +84,7 @@ class TokenManager @Inject constructor(
                 preferences[USER_STEPS_KEY] = 0
                 preferences[LAST_PROCESSED_STEPS_KEY] = 0
                 preferences[LAST_INCUBATOR_STEPS_KEY] = 0
+                preferences[LAST_DROP_STEPS_KEY] = 0
             } else {
                 preferences[USER_STEPS_KEY] = steps
             }
@@ -163,6 +166,19 @@ class TokenManager @Inject constructor(
     suspend fun saveLastIncubatorSteps(steps: Int) {
         context.dataStore.edit { preferences ->
             preferences[LAST_INCUBATOR_STEPS_KEY] = steps
+        }
+    }
+
+    suspend fun getLastDropStepsSync(): Int {
+        checkAndResetIfNewDay()
+        return context.dataStore.data.map { preferences ->
+            preferences[LAST_DROP_STEPS_KEY] ?: 0
+        }.firstOrNull() ?: 0
+    }
+
+    suspend fun saveLastDropSteps(steps: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[LAST_DROP_STEPS_KEY] = steps
         }
     }
 
