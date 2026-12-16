@@ -48,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
+import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
 import com.alanturing.dgwalker.features.digimon.ui.components.FeedBottomSheet
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
@@ -353,7 +354,7 @@ fun DigimonDetailScreen(
 }
 
 @Composable
-fun DigimonStatsCard(digimon: com.alanturing.dgwalker.features.domain.model.Digimon) {
+fun DigimonStatsCard(digimon: Digimon) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()

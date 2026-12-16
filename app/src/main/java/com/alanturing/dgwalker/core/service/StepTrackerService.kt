@@ -11,7 +11,7 @@ import android.hardware.SensorManager
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.features.data.local.TokenManager
+import com.alanturing.dgwalker.core.data.local.TokenManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

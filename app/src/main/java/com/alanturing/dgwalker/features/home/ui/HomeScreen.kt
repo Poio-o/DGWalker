@@ -42,7 +42,7 @@ import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.service.StepTrackerService
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
-import com.alanturing.dgwalker.features.domain.model.Digimon
+import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.features.home.ui.components.RewardSummaryDialog
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -71,16 +71,10 @@ fun HomeScreen(
         context.startForegroundService(intent)
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(permissionState.allPermissionsGranted) {
         if (!permissionState.allPermissionsGranted) {
             permissionState.launchMultiplePermissionRequest()
         } else {
-            startStepService()
-        }
-    }
-
-    LaunchedEffect(permissionState.allPermissionsGranted) {
-        if (permissionState.allPermissionsGranted) {
             startStepService()
         }
     }

@@ -1,9 +1,9 @@
 package com.alanturing.dgwalker.features.home.ui
 
-import com.alanturing.dgwalker.features.domain.model.Digimon
-import com.alanturing.dgwalker.features.domain.model.InventoryItem
-import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
-import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.domain.model.Digimon
+import com.alanturing.dgwalker.core.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

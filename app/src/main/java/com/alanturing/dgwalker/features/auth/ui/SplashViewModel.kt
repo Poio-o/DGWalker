@@ -2,7 +2,7 @@ package com.alanturing.dgwalker.features.auth.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alanturing.dgwalker.features.data.local.TokenManager
+import com.alanturing.dgwalker.core.data.local.TokenManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

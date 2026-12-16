@@ -2,8 +2,8 @@ package com.alanturing.dgwalker.features.items.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alanturing.dgwalker.features.domain.model.InventoryItem
-import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,8 +21,8 @@ import com.alanturing.dgwalker.core.ui.icons.inventory_2
 import com.alanturing.dgwalker.core.ui.icons.pets
 import com.alanturing.dgwalker.core.ui.icons.save
 
-import com.alanturing.dgwalker.features.domain.model.resolvedCategory
-import com.alanturing.dgwalker.features.domain.repository.IncubatorRepository
+import com.alanturing.dgwalker.core.domain.model.resolvedCategory
+import com.alanturing.dgwalker.core.domain.repository.IncubatorRepository
 
 enum class ItemCategoryFilter(val label: String, val icon: ImageVector?) {
     ALL("Todos", backpack),

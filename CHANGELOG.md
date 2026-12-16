@@ -55,7 +55,7 @@
 - `app/build.gradle.kts` - Añadida dependencia de Accompanist Permissions (`accompanist-permissions:0.37.3`)
 - `app/src/main/AndroidManifest.xml` - Inclusión de permisos de hardware y servicio en primer plano con `foregroundServiceType="health"`
 - `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeScreen.kt` - Migración a Accompanist Permissions y arranque automático del servicio de podómetro
-- `app/src/main/java/com/alanturing/dgwalker/features/data/local/TokenManager.kt` - Métodos para guardar y leer los pasos del usuario
+- `app/src/main/java/com/alanturing/dgwalker/core/data/local/TokenManager.kt` - Métodos para guardar y leer los pasos del usuario
 - `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeViewModel.kt` - Inclusión de `userStepsFlow` en el `StateFlow<HomeUiState>`
 - `app/src/main/res/values/strings.xml` y `res/values-es/strings.xml` - Recursos de texto bilingües para permisos y notificaciones
 - `CHANGELOG.md` - Registro de cambios del proyecto Android
@@ -109,9 +109,9 @@
 - Cadenas internacionalizadas en inglés y español para las acciones de activación y estado
 
 ### Archivos modificados
-- `app/src/main/java/com/alanturing/dgwalker/features/data/local/db/dao/DigimonDao.kt` - Añadida consulta `setWalkingDigimon`
-- `app/src/main/java/com/alanturing/dgwalker/features/domain/repository/DigimonRepository.kt` - Añadido método en la interfaz
-- `app/src/main/java/com/alanturing/dgwalker/features/data/repository/DigimonRepositoryImpl.kt` - Implementación del método en repositorio
+- `app/src/main/java/com/alanturing/dgwalker/core/data/local/db/dao/DigimonDao.kt` - Añadida consulta `setWalkingDigimon`
+- `app/src/main/java/com/alanturing/dgwalker/core/domain/repository/DigimonRepository.kt` - Añadido método en la interfaz
+- `app/src/main/java/com/alanturing/dgwalker/core/data/repository/DigimonRepositoryImpl.kt` - Implementación del método en repositorio
 - `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeViewModel.kt` - Añadida sincronización inicial y función `setWalkingDigimon`
 - `app/src/main/java/com/alanturing/dgwalker/features/digimon/ui/DigimonDetailScreen.kt` - Conexión de Switch de activación y actualización de textos
 - `app/src/main/res/values/strings.xml` y `res/values-es/strings.xml` - Nuevos recursos de texto bilingües
@@ -137,7 +137,7 @@
 
 ### Archivos modificados
 - `app/build.gradle.kts` - Añadida dependencia de Coil Compose (`coil-compose:2.7.0`)
-- `app/src/main/java/com/alanturing/dgwalker/features/di/DatabaseModule.kt` - Añadido callback de sembrado inicial de Room
+- `app/src/main/java/com/alanturing/dgwalker/core/di/DatabaseModule.kt` - Añadido callback de sembrado inicial de Room
 - `app/src/main/java/com/alanturing/dgwalker/features/home/ui/HomeScreen.kt` - Rediseño con Digimon activo, plataforma azul y DigiSteps
 - `app/src/main/java/com/alanturing/dgwalker/features/digimon/ui/DigimonScreen.kt` - Rediseño del grid 2x2 de la colección
 - `app/src/main/java/com/alanturing/dgwalker/features/digimon/ui/DigimonDetailScreen.kt` - Pantalla de detalle con carrusel, renombrado y botón de alimentar
@@ -183,12 +183,12 @@
 - Redirección de puerto local mediante comando ADB (`adb reverse tcp:3000 tcp:3000`) para pruebas temporales en dispositivo físico conectado por USB, mapeando `http://localhost:3000/api/v1/` directamente al backend de desarrollo local
 
 ### Archivos creados
-- `app/src/main/java/com/alanturing/dgwalker/features/data/remote/dto/AuthDto.kt` - Definición de DTOs serializables con Gson para autenticación y respuestas de error
-- `app/src/main/java/com/alanturing/dgwalker/features/data/local/TokenManager.kt` - Gestión y persistencia del token JWT y perfil en DataStore Preferences
-- `app/src/main/java/com/alanturing/dgwalker/features/data/remote/AuthInterceptor.kt` - Interceptor OkHttp para la adición de cabeceras Bearer JWT
-- `app/src/main/java/com/alanturing/dgwalker/features/data/remote/AuthApiService.kt` - Interfaz de endpoints Retrofit para autenticación
-- `app/src/main/java/com/alanturing/dgwalker/features/di/NetworkModule.kt` - Módulo de inyección Hilt para OkHttp, Retrofit y servicios de red
-- `app/src/main/java/com/alanturing/dgwalker/features/data/repository/AuthRepositoryImpl.kt` - Implementación del repositorio de autenticación remota
+- `app/src/main/java/com/alanturing/dgwalker/core/data/remote/dto/AuthDto.kt` - Definición de DTOs serializables con Gson para autenticación y respuestas de error
+- `app/src/main/java/com/alanturing/dgwalker/core/data/local/TokenManager.kt` - Gestión y persistencia del token JWT y perfil en DataStore Preferences
+- `app/src/main/java/com/alanturing/dgwalker/core/data/remote/AuthInterceptor.kt` - Interceptor OkHttp para la adición de cabeceras Bearer JWT
+- `app/src/main/java/com/alanturing/dgwalker/core/data/remote/AuthApiService.kt` - Interfaz de endpoints Retrofit para autenticación
+- `app/src/main/java/com/alanturing/dgwalker/core/di/NetworkModule.kt` - Módulo de inyección Hilt para OkHttp, Retrofit y servicios de red
+- `app/src/main/java/com/alanturing/dgwalker/core/data/repository/AuthRepositoryImpl.kt` - Implementación del repositorio de autenticación remota
 - `CHANGELOG.md` - Registro de cambios del proyecto Android
 
 ### Archivos modificados
@@ -196,8 +196,8 @@
 - `gradle/libs.versions.toml` - Declaración de librerías para Retrofit, Gson, OkHttp Logging Interceptor y DataStore Preferences
 - `app/build.gradle.kts` - Inclusión de dependencias de Retrofit, OkHttp y DataStore
 - `app/src/main/java/com/alanturing/dgwalker/features/data/model/User.kt` - Adaptación del modelo de dominio `User`
-- `app/src/main/java/com/alanturing/dgwalker/features/domain/repository/AuthService.kt` - Definición del contrato con soporte para `getProfile`
-- `app/src/main/java/com/alanturing/dgwalker/features/di/AuthModel.kt` - Implementación del inyector Hilt
+- `app/src/main/java/com/alanturing/dgwalker/core/domain/repository/AuthService.kt` - Definición del contrato con soporte para `getProfile`
+- `app/src/main/java/com/alanturing/dgwalker/core/di/AuthModel.kt` - Implementación del inyector Hilt
 - `app/src/main/java/com/alanturing/dgwalker/features/auth/ui/LoginViewModel.kt` - Integración con el flujo remoto de login y propagación de errores
 - `app/src/main/java/com/alanturing/dgwalker/features/auth/ui/RegisterViewModel.kt` - Integración con el flujo remoto de registro, validaciones de campo y propagación de errores
 - `app/src/main/java/com/alanturing/dgwalker/features/auth/ui/LoginScreen.kt` - Renderizado reactivo con `collectAsStateWithLifecycle()` e indicador de carga

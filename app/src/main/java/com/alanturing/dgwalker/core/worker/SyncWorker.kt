@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
-import com.alanturing.dgwalker.features.domain.repository.IncubatorRepository
-import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.core.domain.repository.IncubatorRepository
+import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers

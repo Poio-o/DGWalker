@@ -1,10 +1,10 @@
 package com.alanturing.dgwalker.core.service
 
-import com.alanturing.dgwalker.features.domain.model.Digimon
-import com.alanturing.dgwalker.features.domain.model.DigimonRewardResult
-import com.alanturing.dgwalker.features.domain.model.DroppedReward
-import com.alanturing.dgwalker.features.domain.model.LevelUpInfo
-import com.alanturing.dgwalker.features.domain.model.WalkRewardResult
+import com.alanturing.dgwalker.core.domain.model.Digimon
+import com.alanturing.dgwalker.core.domain.model.DigimonRewardResult
+import com.alanturing.dgwalker.core.domain.model.DroppedReward
+import com.alanturing.dgwalker.core.domain.model.LevelUpInfo
+import com.alanturing.dgwalker.core.domain.model.WalkRewardResult
 import javax.inject.Inject
 import kotlin.random.Random
 

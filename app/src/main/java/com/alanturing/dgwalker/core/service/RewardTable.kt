@@ -1,7 +1,7 @@
 package com.alanturing.dgwalker.core.service
 
-import com.alanturing.dgwalker.features.domain.model.DropItemTemplate
-import com.alanturing.dgwalker.features.domain.model.DropRarity
+import com.alanturing.dgwalker.core.domain.model.DropItemTemplate
+import com.alanturing.dgwalker.core.domain.model.DropRarity
 
 const val EGG_CLOUDINARY_BASE = "https://res.cloudinary.com/mjznyz3n/image/upload/DGImages/Eggs"
 object RewardTable {

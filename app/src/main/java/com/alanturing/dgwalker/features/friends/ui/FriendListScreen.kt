@@ -46,7 +46,7 @@ import com.alanturing.dgwalker.core.audio.SoundManager
 import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.ui.icons.arrow_back
 import com.alanturing.dgwalker.core.ui.icons.trading_icon
-import com.alanturing.dgwalker.features.domain.model.Friend
+import com.alanturing.dgwalker.core.domain.model.Friend
 import com.alanturing.dgwalker.core.ui.icons.check
 import com.alanturing.dgwalker.core.ui.icons.close
 import com.alanturing.dgwalker.core.ui.icons.person_add
