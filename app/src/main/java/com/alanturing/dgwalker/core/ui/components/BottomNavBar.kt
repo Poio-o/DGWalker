@@ -35,7 +35,7 @@ import dagger.hilt.EntryPoints
 
 enum class BottomNavItem(val route: String, val imageVector: ImageVector, val contentDescription: String) {
     HOME(Routes.Home.route, home_icon, "Home"),
-    DIGIMON(Routes.Digimon.route, grid_icon, "Digimon"),
+    DIGIMON(Routes.Digimon.createRoute("team"), grid_icon, "Digimon"),
     ITEMS(Routes.Items.route, backpack, "Items"),
     EXCHANGE(Routes.ExchangePrepare.route, trading_icon, "Exchange")
 }

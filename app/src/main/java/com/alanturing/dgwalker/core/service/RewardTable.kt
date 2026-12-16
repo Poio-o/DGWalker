@@ -3,6 +3,7 @@ package com.alanturing.dgwalker.core.service
 import com.alanturing.dgwalker.features.domain.model.DropItemTemplate
 import com.alanturing.dgwalker.features.domain.model.DropRarity
 
+const val EGG_CLOUDINARY_BASE = "https://res.cloudinary.com/mjznyz3n/image/upload/DGImages/Eggs"
 object RewardTable {
     const val STEPS_PER_EXP_BLOCK = 500
     const val STEPS_PER_DROP_BLOCK = 1000
@@ -94,11 +95,82 @@ object RewardTable {
 
     val eggPool = listOf(
         DropItemTemplate(
-            itemId = "drop_digi_egg",
-            name = "DigiHuevo Misterioso",
-            category = "EGG",
+            itemId = "egg_yellow_polkadot",
+            name = "Digihuevo Lunares Amarillos",
+            category = "HUEVO",
             rarity = DropRarity.DIGIMON_EGG,
-            description = "Un huevo hallado caminando. ¡Puedes eclosionarlo en DGHome!",
+            iconUrl = "$EGG_CLOUDINARY_BASE/yellow_polkadot.png",
+            description = "Digihuevo equilibrado hallado caminando. ¡Incúbalo en la pestaña Huevos!",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_cyan_striped",
+            name = "Digihuevo Rayas Cian",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/cyan_striped.png",
+            description = "Digihuevo de línea Bestia equilibrada hallado caminando.",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_white_sploch",
+            name = "Digihuevo Manchas Púrpura",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/white_sploch.png",
+            description = "Digihuevo veloz y sabio hallado caminando.",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_yellow_triangle",
+            name = "Digihuevo Triángulo Amarillo",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/yellow_triangle.png",
+            description = "Digihuevo de gran vitalidad hallado caminando.",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_half_half",
+            name = "Digihuevo Bicolor",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/half_half.png",
+            description = "Digihuevo dual mixto/oscuro hallado caminando.",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_magenta",
+            name = "Digihuevo Magenta",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/magenta.png",
+            description = "Digihuevo blindado hallado caminando.",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_purple_swirled",
+            name = "Digihuevo Espiral Púrpura",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/purple_swirled.png",
+            description = "Digihuevo místico hallado caminando.",
+            hungerRestore = 0,
+            friendshipGain = 0
+        ),
+        DropItemTemplate(
+            itemId = "egg_black_diamond",
+            name = "Digihuevo Diamante Negro",
+            category = "HUEVO",
+            rarity = DropRarity.DIGIMON_EGG,
+            iconUrl = "$EGG_CLOUDINARY_BASE/black_diamond.png",
+            description = "Digihuevo oscuro Virus poco común hallado caminando.",
             hungerRestore = 0,
             friendshipGain = 0
         )

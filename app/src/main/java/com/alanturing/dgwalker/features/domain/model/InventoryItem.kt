@@ -23,8 +23,8 @@ fun categorizeCategory(category: String, itemId: String = "", name: String = "")
         itemName.contains("accesorio") || itemName.contains("capa") || itemName.contains("cosmético") || itemName.contains("gafas") -> "COSMETIC"
 
         cat.contains("consumable") || id.contains("consumable") || id.contains("potion") -> "CONSUMABLE"
-
         cat.contains("food") || cat.contains("comida") || id.contains("meat") || id.contains("apple") || id.contains("sirloin") -> "FOOD"
+        cat.contains("huevo") || cat.contains("egg") || id.contains("egg") -> "HUEVO"
 
         cat.isNotBlank() && cat != "food" -> cat.uppercase()
         else -> "MISC"

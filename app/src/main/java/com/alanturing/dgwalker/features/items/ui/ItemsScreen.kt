@@ -58,6 +58,7 @@ import com.alanturing.dgwalker.core.ui.icons.inventory_2
 import com.alanturing.dgwalker.core.ui.icons.save
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
 import com.alanturing.dgwalker.core.ui.icons.delete
+import com.alanturing.dgwalker.features.domain.model.resolvedCategory
 import dagger.hilt.EntryPoints
 
 fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.ImageVector {
@@ -74,6 +75,7 @@ fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.Image
 @Composable
 fun ItemsScreen(
     onNavigateToHome: () -> Unit,
+    onNavigateToEggs: () -> Unit = {},
     viewModel: ItemsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -333,6 +335,25 @@ fun ItemsScreen(
                                     fontSize = 13.sp
                                 )
                             }
+                        }
+                    }
+
+                    if (item.resolvedCategory == "HUEVO") {
+                        Button(
+                            onClick = {
+                                soundManager.playSfx(SoundManager.SfxType.CLICK)
+                                viewModel.incubateEgg(item) {
+                                    onNavigateToEggs()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Text("Incubar en Huevos", fontWeight = FontWeight.Bold)
                         }
                     }
 

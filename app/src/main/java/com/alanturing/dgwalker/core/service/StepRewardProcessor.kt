@@ -6,6 +6,7 @@ import com.alanturing.dgwalker.features.data.local.TokenManager
 import com.alanturing.dgwalker.features.domain.model.InventoryItem
 import com.alanturing.dgwalker.features.domain.model.WalkRewardResult
 import com.alanturing.dgwalker.features.domain.repository.DigimonRepository
+import com.alanturing.dgwalker.features.domain.repository.IncubatorRepository
 import com.alanturing.dgwalker.features.domain.repository.InventoryRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
@@ -20,7 +21,8 @@ class StepRewardProcessor @Inject constructor(
     private val digimonRepository: DigimonRepository,
     private val inventoryRepository: InventoryRepository,
     private val tokenManager: TokenManager,
-    private val rewardEngine: RewardEngine
+    private val rewardEngine: RewardEngine,
+    private val incubatorRepository: IncubatorRepository
 ) {
     private val mutex = Mutex()
 
@@ -65,6 +67,23 @@ class StepRewardProcessor @Inject constructor(
                     friendshipGain = drop.item.friendshipGain
                 )
             )
+        }
+
+        val lastIncubatorSteps = tokenManager.getLastIncubatorStepsSync()
+        val safeLastIncubator = if (currentSteps < lastIncubatorSteps) 0 else lastIncubatorSteps
+        val pendingEggSteps = currentSteps - safeLastIncubator
+        if (pendingEggSteps >= 100) {
+            val usableEggSteps = (pendingEggSteps / 100) * 100
+            val nearOrReady = incubatorRepository.applyWalkSteps(usableEggSteps)
+            tokenManager.saveLastIncubatorSteps(safeLastIncubator + usableEggSteps)
+            if (nearOrReady) {
+                StepNotificationHelper.notifyRewardEvent(
+                    context = context,
+                    notificationId = StepNotificationHelper.EGG_READY_NOTIFICATION_ID,
+                    title = "¡Digihuevo a punto de eclosionar!",
+                    message = "Revisa la pestaña Huevos en Digimon para abrir tu huevo."
+                )
+            }
         }
 
         tokenManager.saveLastProcessedSteps(safeLastProcessed + result.processedSteps)

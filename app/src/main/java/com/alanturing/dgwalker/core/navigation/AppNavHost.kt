@@ -19,6 +19,7 @@ import com.alanturing.dgwalker.features.auth.ui.RegisterScreen
 import com.alanturing.dgwalker.features.auth.ui.SplashScreen
 import com.alanturing.dgwalker.features.digimon.ui.DigimonDetailScreen
 import com.alanturing.dgwalker.features.digimon.ui.DigimonScreen
+import com.alanturing.dgwalker.features.digimon.ui.DigimonTab
 import com.alanturing.dgwalker.features.exchange.ui.ExchangeConfirmationScreen
 import com.alanturing.dgwalker.features.exchange.ui.ExchangeConnectionScreen
 import com.alanturing.dgwalker.features.exchange.ui.ExchangePrepareScreen
@@ -38,7 +39,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val showBottomBar = currentRoute in listOf(
+    val showBottomBar = currentRoute?.startsWith("DigimonScreen") == true || currentRoute in listOf(
         Routes.Home.route,
         Routes.Digimon.route,
         Routes.Items.route,
@@ -49,11 +50,11 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         Routes.Settings.route
     )
 
-    val selectedNavItem = when (currentRoute) {
-        Routes.Home.route -> BottomNavItem.HOME
-        Routes.Digimon.route -> BottomNavItem.DIGIMON
-        Routes.Items.route -> BottomNavItem.ITEMS
-        Routes.ExchangePrepare.route -> BottomNavItem.EXCHANGE
+    val selectedNavItem = when {
+        currentRoute == Routes.Home.route -> BottomNavItem.HOME
+        currentRoute?.startsWith("DigimonScreen") == true || currentRoute == Routes.Digimon.route -> BottomNavItem.DIGIMON
+        currentRoute == Routes.Items.route -> BottomNavItem.ITEMS
+        currentRoute == Routes.ExchangePrepare.route -> BottomNavItem.EXCHANGE
         else -> BottomNavItem.HOME
     }
 
@@ -155,9 +156,21 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                     )
                 }
 
-                composable(Routes.Digimon.route) {
+                composable(
+                    route = Routes.Digimon.route,
+                    arguments = listOf(
+                        navArgument("tab") {
+                            type = NavType.StringType
+                            defaultValue = "team"
+                        }
+                    )
+                ) { backStackEntry ->
+                    val tabStr = backStackEntry.arguments?.getString("tab") ?: "team"
+                    val tab = if (tabStr.equals("eggs", ignoreCase = true)) DigimonTab.EGGS else DigimonTab.TEAM
                     DigimonScreen(
+                        initialTab = tab,
                         onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                        onNavigateToItems = { navController.navigate(Routes.Items.route) },
                         onNavigateToDetail = { digimonId ->
                             navController.navigate("DigimonDetailScreen/$digimonId")
                         }
@@ -177,7 +190,8 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
                 composable(Routes.Items.route) {
                     ItemsScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) }
+                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                        onNavigateToEggs = { navController.navigate(Routes.Digimon.createRoute("eggs")) }
                     )
                 }
 
@@ -219,7 +233,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 composable(Routes.ExchangeResult.route) {
                     ExchangeResultScreen(
                         onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.route) }
+                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.createRoute("team")) }
                     )
                 }
 

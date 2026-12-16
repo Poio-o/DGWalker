@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room3.Room
 import com.alanturing.dgwalker.features.data.local.db.AppDatabase
 import com.alanturing.dgwalker.features.data.local.db.dao.DigimonDao
+import com.alanturing.dgwalker.features.data.local.db.dao.IncubatorDao
 import com.alanturing.dgwalker.features.data.local.db.dao.ItemDao
 import dagger.Module
 import dagger.Provides
@@ -37,4 +38,8 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideItemDao(database: AppDatabase): ItemDao = database.itemDao()
+
+    @Provides
+    @Singleton
+    fun provideIncubatorDao(database: AppDatabase): IncubatorDao = database.incubatorDao()
 }

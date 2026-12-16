@@ -12,7 +12,9 @@ sealed class Routes(val route: String) {
     @Serializable
     object Settings : Routes("SettingsScreen")
     @Serializable
-    object Digimon : Routes("DigimonScreen")
+    object Digimon : Routes("DigimonScreen?tab={tab}") {
+        fun createRoute(tab: String = "team"): String = "DigimonScreen?tab=$tab"
+    }
     @Serializable
     object Items : Routes("ItemsScreen")
     @Serializable

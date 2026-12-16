@@ -17,6 +17,8 @@ object StepNotificationHelper {
     const val LEVEL_UP_NOTIFICATION_ID = 1002
     const val RARE_DROP_NOTIFICATION_ID = 1003
 
+    const val EGG_READY_NOTIFICATION_ID = 1004
+
     private var channelsCreated = false
 
     fun createNotificationChannels(context: Context) {

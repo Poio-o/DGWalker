@@ -3,6 +3,7 @@ package com.alanturing.dgwalker.features.di
 import com.alanturing.dgwalker.features.data.remote.AuthApiService
 import com.alanturing.dgwalker.features.data.remote.AuthInterceptor
 import com.alanturing.dgwalker.features.data.remote.DigimonApiService
+import com.alanturing.dgwalker.features.data.remote.IncubatorApiService
 import com.alanturing.dgwalker.features.data.remote.InventoryApiService
 import dagger.Module
 import dagger.Provides
@@ -76,5 +77,11 @@ object NetworkModule {
     @Singleton
     fun provideInventoryApiService(retrofit: Retrofit): InventoryApiService {
         return retrofit.create(InventoryApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideIncubatorApiService(retrofit: Retrofit): IncubatorApiService {
+        return retrofit.create(IncubatorApiService::class.java)
     }
 }
