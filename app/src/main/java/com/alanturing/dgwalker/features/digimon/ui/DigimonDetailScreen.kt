@@ -410,6 +410,25 @@ fun DigimonStatsCard(digimon: Digimon) {
                 progressColor = MaterialTheme.colorScheme.secondary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            val requiredExp = com.alanturing.dgwalker.core.service.RewardTable.expRequiredForLevel(digimon.level)
+            val expProgress = (digimon.currentExp.toFloat() / requiredExp.toFloat()).coerceIn(0f, 1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(stringResource(id = R.string.exp_label), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("${digimon.currentExp} / $requiredExp", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            StatusIndicator(
+                progress = expProgress,
+                height = 8.dp,
+                progressColor = MaterialTheme.colorScheme.tertiary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
         }
     }
 }

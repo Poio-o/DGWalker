@@ -25,6 +25,9 @@ interface DigimonDao {
     @Query("SELECT * FROM walking_team ORDER BY slotNumber ASC")
     fun getWalkingTeam(): Flow<List<LocalDigimonEntity>>
 
+    @Query("SELECT * FROM walking_team")
+    suspend fun getAllLocalDigimons(): List<LocalDigimonEntity>
+
     @Query("SELECT * FROM walking_team WHERE digimonId = :digimonId LIMIT 1")
     fun getDigimonById(digimonId: String): Flow<LocalDigimonEntity?>
 

@@ -64,12 +64,26 @@ class InventoryRepositoryImpl @Inject constructor(
         check(response.isSuccessful) { "Error al sincronizar inventario: ${response.code()}" }
 
         val apiResponse = response.body()
-        val itemEntities = apiResponse?.data
-            .orEmpty()
-            .map { it.toEntity() }
+        val remoteList = apiResponse?.data.orEmpty()
 
-        if (itemEntities.isNotEmpty()) {
-            itemDao.insertItems(itemEntities)
+        val localItems = itemDao.getAllLocalItems()
+        val localMap = localItems.associateBy { it.itemId }
+
+        val mergedEntities = remoteList.map { dto ->
+            val remoteEntity = dto.toEntity()
+            val localEntity = localMap[remoteEntity.itemId]
+            if (localEntity != null) {
+                remoteEntity.copy(
+                    quantity = localEntity.quantity,
+                    assignedDigimonId = localEntity.assignedDigimonId
+                )
+            } else {
+                remoteEntity
+            }
+        }
+
+        if (mergedEntities.isNotEmpty()) {
+            itemDao.insertItems(mergedEntities)
         }
     }
 }

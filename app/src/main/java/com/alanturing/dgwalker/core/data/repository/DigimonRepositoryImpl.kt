@@ -64,15 +64,34 @@ class DigimonRepositoryImpl @Inject constructor(
         val remoteList = apiResponse?.data.orEmpty()
         val walkingList = remoteList.filter { it.isWalking }
 
-        val teamEntities = walkingList
+        val localTeam = digimonDao.getAllLocalDigimons()
+        val localMap = localTeam.associateBy { it.digimonId }
+
+        val mergedEntities = walkingList
             .take(4)
-            .mapIndexed { index, dto -> 
-                dto.toEntity(slot = index + 1).copy(isWalking = true) 
+            .mapIndexed { index, dto ->
+                val remoteEntity = dto.toEntity(slot = index + 1).copy(isWalking = true)
+                val localEntity = localMap[remoteEntity.digimonId]
+                if (localEntity != null) {
+                    remoteEntity.copy(
+                        nickname = localEntity.nickname.ifBlank { remoteEntity.nickname },
+                        level = maxOf(localEntity.level, remoteEntity.level),
+                        currentExp = maxOf(localEntity.currentExp, remoteEntity.currentExp),
+                        hunger = localEntity.hunger,
+                        friendship = localEntity.friendship,
+                        fatigue = localEntity.fatigue,
+                        stepsWalked = maxOf(localEntity.stepsWalked, remoteEntity.stepsWalked),
+                        expGained = maxOf(localEntity.expGained, remoteEntity.expGained),
+                        slotNumber = index + 1,
+                        isWalking = localEntity.isWalking
+                    )
+                } else {
+                    remoteEntity
+                }
             }
 
-        if (teamEntities.isNotEmpty()) {
-            digimonDao.clearTeam()
-            digimonDao.insertTeam(teamEntities)
+        if (mergedEntities.isNotEmpty()) {
+            digimonDao.insertTeam(mergedEntities)
         }
     }
 }

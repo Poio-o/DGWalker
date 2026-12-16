@@ -62,6 +62,7 @@
     <string name="type_format">Tipo: %1$s</string>
     <string name="hunger_label">Hambre</string>
     <string name="friendship_label">Amistad</string>
+    <string name="exp_label">Experiencia (EXP)</string>
 
     <!-- Feed Bottom Sheet -->
     <string name="no_food_available">No tienes objetos de comida disponibles</string>

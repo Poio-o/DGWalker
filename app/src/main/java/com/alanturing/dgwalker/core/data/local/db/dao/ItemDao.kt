@@ -27,6 +27,9 @@ interface ItemDao {
     @Query("SELECT * FROM local_inventory WHERE category = :category AND quantity > 0")
     fun getItemsByCategory(category: String): Flow<List<LocalItemEntity>>
 
+    @Query("SELECT * FROM local_inventory")
+    suspend fun getAllLocalItems(): List<LocalItemEntity>
+
     @Query("SELECT * FROM local_inventory WHERE itemId = :itemId LIMIT 1")
     suspend fun getItemById(itemId: String): LocalItemEntity?
 
