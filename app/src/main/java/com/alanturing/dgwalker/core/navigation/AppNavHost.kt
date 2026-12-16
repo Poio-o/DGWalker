@@ -65,8 +65,20 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 BottomNavBar(
                     selectedItem = selectedNavItem,
                     onItemSelected = { item ->
-                        if (currentRoute != item.route) {
+                        val isAlreadyThere = when (item) {
+                            BottomNavItem.HOME -> currentRoute == Routes.Home.route
+                            BottomNavItem.DIGIMON -> currentRoute?.startsWith("DigimonScreen") == true
+                            BottomNavItem.ITEMS -> currentRoute == Routes.Items.route
+                            BottomNavItem.EXCHANGE -> currentRoute == Routes.ExchangePrepare.route
+                        }
+                        if (!isAlreadyThere) {
                             navController.navigate(item.route) {
+                                popUpTo(Routes.Home.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        } else if (item == BottomNavItem.DIGIMON && currentRoute != Routes.Digimon.createRoute("team")) {
+                            navController.navigate(Routes.Digimon.createRoute("team")) {
                                 popUpTo(Routes.Home.route) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
@@ -82,160 +94,61 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             startDestination = Routes.Splash.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-                composable(Routes.Splash.route) {
-                    SplashScreen(
-                        onNavigateToHome = {
-                            navController.navigate(Routes.Home.route) {
-                                popUpTo(Routes.Splash.route) { inclusive = true }
-                            }
-                        },
-                        onNavigateToLogin = {
-                            navController.navigate(Routes.Login.route) {
-                                popUpTo(Routes.Splash.route) { inclusive = true }
-                            }
+            composable(Routes.Splash.route) {
+                SplashScreen(
+                    onNavigateToHome = {
+                        navController.navigate(Routes.Home.route) {
+                            popUpTo(Routes.Splash.route) { inclusive = true }
                         }
-                    )
-                }
+                    },
+                    onNavigateToLogin = {
+                        navController.navigate(Routes.Login.route) {
+                            popUpTo(Routes.Splash.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
 
-                composable(Routes.Login.route) {
-                    LoginScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) {
-                            popUpTo(Routes.Login.route){
+            composable(Routes.Login.route) {
+                LoginScreen(
+                    onNavigateToHome = {
+                        navController.navigate(Routes.Home.route) {
+                            popUpTo(Routes.Login.route) {
                                 inclusive = true
                                 saveState = true
                             }
                         }
-                },
-                        onNavigateToRegister = { navController.navigate(Routes.Register.route) },
-                        onNavigateToForgotPassword = { navController.navigate(Routes.ForgotPassword.route) }
-                    )
-                }
+                    },
+                    onNavigateToRegister = { navController.navigate(Routes.Register.route) },
+                    onNavigateToForgotPassword = { navController.navigate(Routes.ForgotPassword.route) }
+                )
+            }
 
-                composable(Routes.Register.route) {
-                    RegisterScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route){
-                            popUpTo(Routes.Register.route){
+            composable(Routes.Register.route) {
+                RegisterScreen(
+                    onNavigateToHome = {
+                        navController.navigate(Routes.Home.route) {
+                            popUpTo(Routes.Register.route) {
                                 inclusive = true
                                 saveState = true
                             }
-                        } },
-                        onNagivateToLogin = { navController.navigate(Routes.Login.route) }
-                    )
-                }
-
-                composable(Routes.ForgotPassword.route) {
-                    ForgotPasswordScreen(
-                        onNavigateToLogin = { navController.navigate(Routes.Login.route) }
-                    )
-                }
-
-                composable(Routes.Home.route) {
-                    HomeScreen(
-                        onNavigateToProfile = { navController.navigate(Routes.Profile.route) },
-                    )
-                }
-
-                composable(Routes.Profile.route) {
-                    ProfileScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToSettings = { navController.navigate(Routes.Settings.route) }
-                    )
-                }
-
-                composable(Routes.FriendList.route) {
-                    FriendListScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) },
-                        onNavigateToFriendAdd = { navController.navigate(Routes.FriendAdd.route) }
-                    )
-                }
-
-                composable(Routes.FriendAdd.route) {
-                    FriendAddScreen(
-                        onNavigateToFriendList = { navController.navigate(Routes.FriendList.route) }
-                    )
-                }
-
-                composable(
-                    route = Routes.Digimon.route,
-                    arguments = listOf(
-                        navArgument("tab") {
-                            type = NavType.StringType
-                            defaultValue = "team"
                         }
-                    )
-                ) { backStackEntry ->
-                    val tabStr = backStackEntry.arguments?.getString("tab") ?: "team"
-                    val tab = if (tabStr.equals("eggs", ignoreCase = true)) DigimonTab.EGGS else DigimonTab.TEAM
-                    DigimonScreen(
-                        initialTab = tab,
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToItems = { navController.navigate(Routes.Items.route) },
-                        onNavigateToDetail = { digimonId ->
-                            navController.navigate("DigimonDetailScreen/$digimonId")
-                        }
-                    )
-                }
+                    },
+                    onNagivateToLogin = { navController.navigate(Routes.Login.route) }
+                )
+            }
 
-                composable(
-                    route = "DigimonDetailScreen/{digimonId}",
-                    arguments = listOf(navArgument("digimonId") { type = NavType.StringType })
-                ) { backStackEntry ->
-                    val digimonId = backStackEntry.arguments?.getString("digimonId") ?: ""
-                    DigimonDetailScreen(
-                        digimonId = digimonId,
-                        onNavigateBack = { navController.popBackStack() }
-                    )
-                }
+            composable(Routes.ForgotPassword.route) {
+                ForgotPasswordScreen(
+                    onNavigateToLogin = { navController.navigate(Routes.Login.route) }
+                )
+            }
 
-                composable(Routes.Items.route) {
-                    ItemsScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToEggs = { navController.navigate(Routes.Digimon.createRoute("eggs")) }
-                    )
-                }
-
-                composable(Routes.Settings.route) {
-                    SettingsScreen(
-                        onNavigateToProfile = { navController.navigate(Routes.Profile.route) }
-                    )
-                }
-
-                composable(Routes.ExchangePrepare.route) {
-                    ExchangePrepareScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToConnection = { navController.navigate(Routes.ExchangeConnection.route) }
-                    )
-                }
-
-                composable(Routes.ExchangeConnection.route) {
-                    ExchangeConnectionScreen(
-                        onNavigateToPrepare = { navController.navigate(Routes.ExchangePrepare.route) },
-                        onNavigateToConfirmation = { navController.navigate(Routes.ExchangeConfirmation.route) },
-                        onNavigateToQr = { navController.navigate(Routes.ExchangeQr.route) }
-                    )
-                }
-
-                composable(Routes.ExchangeConfirmation.route) {
-                    ExchangeConfirmationScreen(
-                        onNavigateToPrepare = { navController.navigate(Routes.ExchangePrepare.route) },
-                        onNavigateToResult = { navController.navigate(Routes.ExchangeResult.route) }
-                    )
-                }
-
-                composable(Routes.ExchangeQr.route) {
-                    ExchangeQrScreen(
-                        onNavigateToConnection = { navController.navigate(Routes.ExchangeConnection.route) },
-                        onNavigateToResult = { navController.navigate(Routes.ExchangeResult.route) }
-                    )
-                }
-
-                composable(Routes.ExchangeResult.route) {
-                    ExchangeResultScreen(
-                        onNavigateToHome = { navController.navigate(Routes.Home.route) },
-                        onNavigateToDigimon = { navController.navigate(Routes.Digimon.createRoute("team")) }
-                    )
-                }
+            composable(Routes.Home.route) {
+                HomeScreen(
+                    onNavigateToProfile = { navController.navigate(Routes.Profile.route) }
+                )
+            }
 
             composable(Routes.Profile.route) {
                 ProfileScreen(
@@ -254,6 +167,12 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 )
             }
 
+            composable(Routes.FriendAdd.route) {
+                FriendAddScreen(
+                    onNavigateToFriendList = { navController.navigate(Routes.FriendList.route) }
+                )
+            }
+
             composable(
                 route = "FriendDetailScreen/{friendUid}",
                 arguments = listOf(navArgument("friendUid") { type = NavType.StringType })
@@ -265,6 +184,105 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                     onNavigateToExchange = { navController.navigate(Routes.ExchangePrepare.route) }
                 )
             }
+
+            composable(
+                route = Routes.Digimon.route,
+                arguments = listOf(
+                    navArgument("tab") {
+                        type = NavType.StringType
+                        defaultValue = "team"
+                    }
+                )
+            ) { backStackEntry ->
+                val tabStr = backStackEntry.arguments?.getString("tab") ?: "team"
+                val tab = if (tabStr.equals("eggs", ignoreCase = true)) DigimonTab.EGGS else DigimonTab.TEAM
+                DigimonScreen(
+                    initialTab = tab,
+                    onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                    onNavigateToItems = {
+                        navController.navigate(Routes.Items.route) {
+                            popUpTo(Routes.Home.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onNavigateToDetail = { digimonId ->
+                        navController.navigate("DigimonDetailScreen/$digimonId")
+                    }
+                )
+            }
+
+            composable(
+                route = "DigimonDetailScreen/{digimonId}",
+                arguments = listOf(navArgument("digimonId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val digimonId = backStackEntry.arguments?.getString("digimonId") ?: ""
+                DigimonDetailScreen(
+                    digimonId = digimonId,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.Items.route) {
+                ItemsScreen(
+                    onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                    onNavigateToEggs = {
+                        navController.navigate(Routes.Digimon.createRoute("eggs")) {
+                            popUpTo(Routes.Home.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.Settings.route) {
+                SettingsScreen(
+                    onNavigateToProfile = { navController.navigate(Routes.Profile.route) }
+                )
+            }
+
+            composable(Routes.ExchangePrepare.route) {
+                ExchangePrepareScreen(
+                    onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                    onNavigateToConnection = { navController.navigate(Routes.ExchangeConnection.route) }
+                )
+            }
+
+            composable(Routes.ExchangeConnection.route) {
+                ExchangeConnectionScreen(
+                    onNavigateToPrepare = { navController.navigate(Routes.ExchangePrepare.route) },
+                    onNavigateToConfirmation = { navController.navigate(Routes.ExchangeConfirmation.route) },
+                    onNavigateToQr = { navController.navigate(Routes.ExchangeQr.route) }
+                )
+            }
+
+            composable(Routes.ExchangeConfirmation.route) {
+                ExchangeConfirmationScreen(
+                    onNavigateToPrepare = { navController.navigate(Routes.ExchangePrepare.route) },
+                    onNavigateToResult = { navController.navigate(Routes.ExchangeResult.route) }
+                )
+            }
+
+            composable(Routes.ExchangeQr.route) {
+                ExchangeQrScreen(
+                    onNavigateToConnection = { navController.navigate(Routes.ExchangeConnection.route) },
+                    onNavigateToResult = { navController.navigate(Routes.ExchangeResult.route) }
+                )
+            }
+
+            composable(Routes.ExchangeResult.route) {
+                ExchangeResultScreen(
+                    onNavigateToHome = { navController.navigate(Routes.Home.route) },
+                    onNavigateToDigimon = {
+                        navController.navigate(Routes.Digimon.createRoute("team")) {
+                            popUpTo(Routes.Home.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
             }
         }
     }
+}
