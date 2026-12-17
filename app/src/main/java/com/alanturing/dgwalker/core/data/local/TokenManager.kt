@@ -102,8 +102,6 @@ class TokenManager @Inject constructor(
         }
     }
 
-    fun getToken(): Flow<String?> = tokenFlow
-
     suspend fun getTokenSync(): String? {
         return tokenFlow.firstOrNull()
     }
