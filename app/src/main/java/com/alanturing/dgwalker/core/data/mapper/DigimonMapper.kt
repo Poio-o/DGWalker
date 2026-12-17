@@ -113,13 +113,13 @@ fun InventoryItem.toEntity(): LocalItemEntity = LocalItemEntity(
     friendshipGain = friendshipGain,
     assignedDigimonId = assignedDigimonId
 )
-
+const val CLOUDINARY_BASEURL = "https://res.cloudinary.com/mjznyz3n/image/upload/"
 fun DigimonRemoteDto.toEntity(slot: Int): LocalDigimonEntity {
     val resolvedId = id.ifBlank { digimonId ?: java.util.UUID.randomUUID().toString() }
     val rawSpriteUrl = spriteUrl ?: fullImageUrl ?: ""
     val resolvedSpriteUrl = when {
         rawSpriteUrl.startsWith("http://") || rawSpriteUrl.startsWith("https://") -> rawSpriteUrl
-        rawSpriteUrl.isNotBlank() -> "https://res.cloudinary.com/mjznyz3n/image/upload/${rawSpriteUrl.trimStart('/')}"
+        rawSpriteUrl.isNotBlank() -> "${CLOUDINARY_BASEURL}${rawSpriteUrl.trimStart('/')}"
         else -> ""
     }
 
@@ -169,7 +169,7 @@ fun InventoryRemoteDto.toEntity(): LocalItemEntity {
     val rawIconUrl = itemDetail?.iconUrl ?: ""
     val resolvedIconUrl = when {
         rawIconUrl.startsWith("http://") || rawIconUrl.startsWith("https://") -> rawIconUrl
-        rawIconUrl.isNotBlank() -> "https://res.cloudinary.com/mjznyz3n/image/upload/${rawIconUrl.trimStart('/')}"
+        rawIconUrl.isNotBlank() -> "${CLOUDINARY_BASEURL}${rawIconUrl.trimStart('/')}"
         else -> ""
     }
 

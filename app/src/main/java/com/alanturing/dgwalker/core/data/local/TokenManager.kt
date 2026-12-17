@@ -76,18 +76,9 @@ class TokenManager @Inject constructor(
     }
 
     suspend fun saveUserSteps(steps: Int) {
-        val today = getTodayDateString()
+        checkAndResetIfNewDay()
         context.dataStore.edit { preferences ->
-            val savedDate = preferences[LAST_STEP_DATE_KEY]
-            if (savedDate != today) {
-                preferences[LAST_STEP_DATE_KEY] = today
-                preferences[USER_STEPS_KEY] = 0
-                preferences[LAST_PROCESSED_STEPS_KEY] = 0
-                preferences[LAST_INCUBATOR_STEPS_KEY] = 0
-                preferences[LAST_DROP_STEPS_KEY] = 0
-            } else {
-                preferences[USER_STEPS_KEY] = steps
-            }
+            preferences[USER_STEPS_KEY] = steps
         }
     }
 
