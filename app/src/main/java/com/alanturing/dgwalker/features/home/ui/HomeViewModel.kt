@@ -48,6 +48,14 @@ class HomeViewModel @Inject constructor(
                 soundManager?.playSfx(SoundManager.SfxType.REWARD)
             }
         }
+        viewModelScope.launch {
+            tokenManager?.userStepsFlow?.collect { _ ->
+                val result = stepRewardProcessor?.invoke()
+                if (result?.hasRewards == true) {
+                    soundManager?.playSfx(SoundManager.SfxType.REWARD)
+                }
+            }
+        }
     }
 
     private val dataFlow = combine(
