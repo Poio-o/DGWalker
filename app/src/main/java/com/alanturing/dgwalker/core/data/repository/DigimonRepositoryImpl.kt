@@ -90,8 +90,17 @@ class DigimonRepositoryImpl @Inject constructor(
                 }
             }
 
+        val remoteWalkingIds = mergedEntities.map { it.digimonId }.toSet()
+        for (localEntity in localTeam) {
+            if (localEntity.digimonId !in remoteWalkingIds) {
+                digimonDao.deleteDigimonById(localEntity.digimonId)
+            }
+        }
+
         if (mergedEntities.isNotEmpty()) {
             digimonDao.insertTeam(mergedEntities)
+        } else {
+            digimonDao.clearTeam()
         }
     }
 }
