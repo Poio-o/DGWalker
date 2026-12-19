@@ -52,7 +52,8 @@ data class ItemsUiState(
     val selectedFilter: ItemCategoryFilter = ItemCategoryFilter.ALL,
     val totalCount: Int = 0,
     val maxCapacity: Int = 2000,
-    val selectedItem: InventoryItem? = null
+    val selectedItem: InventoryItem? = null,
+    val error: String? = null
 )
 
 @HiltViewModel
@@ -63,6 +64,7 @@ class ItemsViewModel @Inject constructor(
 
     private val selectedFilter = MutableStateFlow(ItemCategoryFilter.ALL)
     private val selectedItem = MutableStateFlow<InventoryItem?>(null)
+    private val errorState = MutableStateFlow<String?>(null)
 
     init {
         viewModelScope.launch {
@@ -73,15 +75,17 @@ class ItemsViewModel @Inject constructor(
     val uiState: StateFlow<ItemsUiState> = combine(
         inventoryRepository.getAllAvailableItems(),
         selectedFilter,
-        selectedItem
-    ) { allItems, filter, currentItem ->
+        selectedItem,
+        errorState
+    ) { allItems, filter, currentItem, error ->
         val filtered = allItems.filter { filter.matches(it) }
         ItemsUiState(
             isLoading = false,
             items = filtered,
             selectedFilter = filter,
             totalCount = allItems.sumOf { it.quantity },
-            selectedItem = currentItem
+            selectedItem = currentItem,
+            error = error
         )
     }.stateIn(
         scope = viewModelScope,
@@ -110,11 +114,31 @@ class ItemsViewModel @Inject constructor(
 
     fun incubateEgg(item: InventoryItem, onSuccess: () -> Unit) {
         viewModelScope.launch {
-            val result = incubatorRepository.placeEgg(item.id)
-            if (result.isSuccess) {
+            val slots = incubatorRepository.getSlotsSync()
+            val hasEmptySlot = slots.isNotEmpty() && slots.any { it.eggItemId.isNullOrBlank() }
+            if (!hasEmptySlot) {
                 selectedItem.value = null
-                onSuccess()
+                errorState.value = "Todas las ranuras de la incubadora están ocupadas. Espera a que eclosione un huevo para colocar uno nuevo."
+                return@launch
+            }
+
+            if (item.quantity > 1) {
+                inventoryRepository.updateQuantity(item.id, item.quantity - 1)
+            } else {
+                inventoryRepository.deleteItem(item.id)
+            }
+            selectedItem.value = null
+            onSuccess()
+
+            val result = incubatorRepository.placeEgg(item.id)
+            if (result.isFailure) {
+                runCatching { inventoryRepository.syncInventoryFromRemote() }
+                runCatching { incubatorRepository.syncIncubatorState() }
             }
         }
+    }
+
+    fun clearError() {
+        errorState.value = null
     }
 }

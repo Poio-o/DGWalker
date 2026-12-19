@@ -6,6 +6,7 @@ import com.alanturing.dgwalker.core.data.local.db.AppDatabase
 import com.alanturing.dgwalker.core.data.local.db.dao.DigimonDao
 import com.alanturing.dgwalker.core.data.local.db.dao.IncubatorDao
 import com.alanturing.dgwalker.core.data.local.db.dao.ItemDao
+import com.alanturing.dgwalker.core.data.local.db.dao.PendingWalkSyncDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -42,4 +43,8 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideIncubatorDao(database: AppDatabase): IncubatorDao = database.incubatorDao()
+
+    @Provides
+    @Singleton
+    fun providePendingWalkSyncDao(database: AppDatabase): PendingWalkSyncDao = database.pendingWalkSyncDao()
 }

@@ -1,6 +1,7 @@
 package com.alanturing.dgwalker.core.data.repository
 
 import com.alanturing.dgwalker.core.data.local.db.dao.ItemDao
+import com.alanturing.dgwalker.core.data.local.db.dao.PendingWalkSyncDao
 import com.alanturing.dgwalker.core.data.mapper.toDomain
 import com.alanturing.dgwalker.core.data.mapper.toEntity
 import com.alanturing.dgwalker.core.data.remote.InventoryApiService
@@ -14,7 +15,8 @@ import javax.inject.Singleton
 @Singleton
 class InventoryRepositoryImpl @Inject constructor(
     private val itemDao: ItemDao,
-    private val apiService: InventoryApiService
+    private val apiService: InventoryApiService,
+    private val pendingWalkSyncDao: PendingWalkSyncDao
 ) : InventoryRepository {
 
     //traer datos
@@ -60,30 +62,15 @@ class InventoryRepositoryImpl @Inject constructor(
     //sincronizacion
 
     override suspend fun syncInventoryFromRemote(): Result<Unit> = runCatching {
+        if (pendingWalkSyncDao.countPending() > 0) return@runCatching
+
         val response = apiService.getInventory()
         check(response.isSuccessful) { "Error al sincronizar inventario: ${response.code()}" }
 
         val apiResponse = response.body()
         val remoteList = apiResponse?.data.orEmpty()
+        val entities = remoteList.map { it.toEntity() }
 
-        val localItems = itemDao.getAllLocalItems()
-        val localMap = localItems.associateBy { it.itemId }
-
-        val mergedEntities = remoteList.map { dto ->
-            val remoteEntity = dto.toEntity()
-            val localEntity = localMap[remoteEntity.itemId]
-            if (localEntity != null) {
-                remoteEntity.copy(
-                    quantity = localEntity.quantity,
-                    assignedDigimonId = localEntity.assignedDigimonId
-                )
-            } else {
-                remoteEntity
-            }
-        }
-
-        if (mergedEntities.isNotEmpty()) {
-            itemDao.insertItems(mergedEntities)
-        }
+        itemDao.replaceAll(entities)
     }
 }

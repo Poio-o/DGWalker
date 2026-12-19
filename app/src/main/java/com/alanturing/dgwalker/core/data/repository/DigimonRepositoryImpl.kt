@@ -1,6 +1,7 @@
 package com.alanturing.dgwalker.core.data.repository
 
 import com.alanturing.dgwalker.core.data.local.db.dao.DigimonDao
+import com.alanturing.dgwalker.core.data.local.db.dao.PendingWalkSyncDao
 import com.alanturing.dgwalker.core.data.mapper.toDomain
 import com.alanturing.dgwalker.core.data.mapper.toEntity
 import com.alanturing.dgwalker.core.data.remote.DigimonApiService
@@ -14,7 +15,8 @@ import javax.inject.Singleton
 @Singleton
 class DigimonRepositoryImpl @Inject constructor(
     private val digimonDao: DigimonDao,
-    private val apiService: DigimonApiService
+    private val apiService: DigimonApiService,
+    private val pendingWalkSyncDao: PendingWalkSyncDao
 ) : DigimonRepository {
 
     //Traer datos
@@ -62,28 +64,31 @@ class DigimonRepositoryImpl @Inject constructor(
 
         val apiResponse = response.body()
         val remoteList = apiResponse?.data.orEmpty()
-        val walkingList = remoteList.filter { it.isWalking }
 
         val localTeam = digimonDao.getAllLocalDigimons()
         val localMap = localTeam.associateBy { it.digimonId }
+        val hasPendingWalks = pendingWalkSyncDao.countPending() > 0
+
+        val walkingList = remoteList.filter { dto ->
+            val dtoId = dto.id.ifBlank { dto.digimonId ?: "" }
+            dto.isWalking || localMap.containsKey(dtoId)
+        }.take(4)
 
         val mergedEntities = walkingList
-            .take(4)
             .mapIndexed { index, dto ->
                 val remoteEntity = dto.toEntity(slot = index + 1).copy(isWalking = true)
                 val localEntity = localMap[remoteEntity.digimonId]
                 if (localEntity != null) {
                     remoteEntity.copy(
                         nickname = localEntity.nickname.ifBlank { remoteEntity.nickname },
-                        level = maxOf(localEntity.level, remoteEntity.level),
-                        currentExp = maxOf(localEntity.currentExp, remoteEntity.currentExp),
-                        hunger = localEntity.hunger,
-                        friendship = localEntity.friendship,
-                        fatigue = localEntity.fatigue,
-                        stepsWalked = maxOf(localEntity.stepsWalked, remoteEntity.stepsWalked),
-                        expGained = maxOf(localEntity.expGained, remoteEntity.expGained),
+                        level = if (hasPendingWalks) maxOf(localEntity.level, remoteEntity.level) else remoteEntity.level,
+                        currentExp = if (hasPendingWalks) maxOf(localEntity.currentExp, remoteEntity.currentExp) else remoteEntity.currentExp,
+                        hunger = remoteEntity.hunger,
+                        friendship = if (hasPendingWalks) maxOf(localEntity.friendship, remoteEntity.friendship) else remoteEntity.friendship,
+                        fatigue = remoteEntity.fatigue,
+                        stepsWalked = localEntity.stepsWalked,
                         slotNumber = index + 1,
-                        isWalking = localEntity.isWalking
+                        isWalking = true
                     )
                 } else {
                     remoteEntity

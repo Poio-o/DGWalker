@@ -56,6 +56,9 @@ interface ItemDao {
     @Query("DELETE FROM local_inventory WHERE quantity <= 0")
     suspend fun deleteExhaustedItems(): Int
 
+    @Query("DELETE FROM local_inventory")
+    suspend fun clearAll()
+
     // TRANSACTION
     @Transaction
     suspend fun upsertIncrementItem(item: LocalItemEntity) {
@@ -64,6 +67,14 @@ interface ItemDao {
             updateQuantity(item.itemId, existing.quantity + item.quantity)
         } else {
             insertItem(item)
+        }
+    }
+
+    @Transaction
+    suspend fun replaceAll(items: List<LocalItemEntity>) {
+        clearAll()
+        if (items.isNotEmpty()) {
+            insertItems(items)
         }
     }
 }

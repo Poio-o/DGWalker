@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,10 +48,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
-import com.alanturing.dgwalker.core.ui.icons.backpack
+import com.alanturing.dgwalker.core.audio.SoundManager
+import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
 import com.alanturing.dgwalker.core.data.local.db.entities.LocalIncubatorSlotEntity
 import com.alanturing.dgwalker.core.domain.model.Digimon
+import com.alanturing.dgwalker.core.ui.icons.backpack
+import com.alanturing.dgwalker.features.digimon.ui.components.HatchResultDialog
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
+import dagger.hilt.EntryPoints
 
 enum class DigimonTab { TEAM, EGGS }
 
@@ -77,8 +82,63 @@ fun DigimonScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val eggUiState by incubatorViewModel.eggUiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val soundManager = remember {
+        EntryPoints.get(context.applicationContext, SoundManagerEntryPoint::class.java).soundManager()
+    }
 
     var selectedTab by remember(initialTab) { mutableStateOf(initialTab) }
+
+    // si funciona el huevo
+    eggUiState.hatchedDigimon?.let { hatchedDigimon ->
+        HatchResultDialog(
+            digimon = hatchedDigimon,
+            onConfirm = {
+                soundManager.playSfx(SoundManager.SfxType.CLICK)
+                incubatorViewModel.clearHatchedDigimon()
+                selectedTab = DigimonTab.TEAM
+            }
+        )
+    }
+
+    // si falla el huevo
+    eggUiState.error?.let { errorMessage ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { incubatorViewModel.clearError() },
+            title = {
+                Text(
+                    text = "Equipo Lleno",
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 18.sp
+                )
+            },
+            text = {
+                Text(
+                    text = errorMessage,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        soundManager.playSfx(SoundManager.SfxType.CLICK)
+                        incubatorViewModel.clearError()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Entendido", fontWeight = FontWeight.Bold)
+                }
+            },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    }
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -105,7 +165,10 @@ fun DigimonScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable { onNavigateToHome() },
+                        .clickable {
+                            soundManager.playSfx(SoundManager.SfxType.CLICK)
+                            onNavigateToHome()
+                        },
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
@@ -131,13 +194,17 @@ fun DigimonScreen(
                     label = "Equipo (${uiState.team.size})",
                     selected = selectedTab == DigimonTab.TEAM,
                     modifier = Modifier.weight(1f),
-                    onClick = { selectedTab = DigimonTab.TEAM }
+                    onClick = {
+                        soundManager.playSfx(SoundManager.SfxType.CLICK)
+                        selectedTab = DigimonTab.TEAM
+                    }
                 )
                 DigimonTabChip(
                     label = "Huevos (${eggUiState.activeCount}/4)",
                     selected = selectedTab == DigimonTab.EGGS,
                     modifier = Modifier.weight(1f),
                     onClick = {
+                        soundManager.playSfx(SoundManager.SfxType.CLICK)
                         selectedTab = DigimonTab.EGGS
                         incubatorViewModel.syncSlots()
                     }
@@ -175,7 +242,10 @@ fun DigimonScreen(
                             items(uiState.team) { digimon ->
                                 DigimonGridCard(
                                     digimon = digimon,
-                                    onClick = { onNavigateToDetail(digimon.id) }
+                                    onClick = {
+                                        soundManager.playSfx(SoundManager.SfxType.CLICK)
+                                        onNavigateToDetail(digimon.id)
+                                    }
                                 )
                             }
                         }
@@ -210,12 +280,15 @@ fun DigimonScreen(
                             items(eggUiState.slots, key = { it.slotNumber }) { slot ->
                                 IncubatorSlotCard(
                                     slot = slot,
+                                    isHatching = eggUiState.hatchingSlotNumber == slot.slotNumber,
                                     onHatch = {
-                                        incubatorViewModel.hatchEgg(slot.slotNumber) {
-                                            selectedTab = DigimonTab.TEAM
-                                        }
+                                        soundManager.playSfx(SoundManager.SfxType.CLICK)
+                                        incubatorViewModel.hatchEgg(slot.slotNumber)
                                     },
-                                    onNavigateToItems = onNavigateToItems
+                                    onNavigateToItems = {
+                                        soundManager.playSfx(SoundManager.SfxType.CLICK)
+                                        onNavigateToItems()
+                                    }
                                 )
                             }
                         }
@@ -260,6 +333,7 @@ private fun DigimonTabChip(
 @Composable
 fun IncubatorSlotCard(
     slot: LocalIncubatorSlotEntity,
+    isHatching: Boolean = false,
     onHatch: () -> Unit,
     onNavigateToItems: () -> Unit
 ) {
@@ -347,7 +421,7 @@ fun IncubatorSlotCard(
 
                     Button(
                         onClick = onHatch,
-                        enabled = isReady,
+                        enabled = isReady && !isHatching,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -356,7 +430,15 @@ fun IncubatorSlotCard(
                             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                         )
                     ) {
-                        Text("Eclosionar", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        if (isHatching) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        } else {
+                            Text("Eclosionar", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             } else {

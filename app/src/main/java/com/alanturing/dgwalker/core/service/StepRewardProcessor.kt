@@ -8,6 +8,8 @@ import com.alanturing.dgwalker.core.domain.model.WalkRewardResult
 import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
 import com.alanturing.dgwalker.core.domain.repository.IncubatorRepository
 import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.domain.repository.SyncRepository
+import com.alanturing.dgwalker.core.worker.SyncScheduler
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -22,7 +24,8 @@ class StepRewardProcessor @Inject constructor(
     private val inventoryRepository: InventoryRepository,
     private val tokenManager: TokenManager,
     private val rewardEngine: RewardEngine,
-    private val incubatorRepository: IncubatorRepository
+    private val incubatorRepository: IncubatorRepository,
+    private val syncRepository: SyncRepository
 ) {
     private val mutex = Mutex()
 
@@ -43,6 +46,7 @@ class StepRewardProcessor @Inject constructor(
             return null
         }
 
+        val nowMillis = System.currentTimeMillis()
         val team = digimonRepository.getWalkingTeam().first()
         val result = rewardEngine.calculateRewards(pendingExpSteps, pendingDropSteps, team)
         if (!result.hasRewards) return null
@@ -98,7 +102,13 @@ class StepRewardProcessor @Inject constructor(
             }
         }
 
-        tokenManager.saveLastProcessedSteps(safeLastProcessed + result.processedSteps)
+        syncRepository.enqueueWalkRewards(
+            result = result,
+            startTime = nowMillis - 1000L,
+            endTime = nowMillis
+        )
+        SyncScheduler.triggerOneTimeSync(context)
+
         tokenManager.savePendingRewardSummary(formatSummary(result))
 
         return result

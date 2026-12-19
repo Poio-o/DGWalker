@@ -9,6 +9,7 @@ import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.core.domain.model.InventoryItem
 import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
 import com.alanturing.dgwalker.core.domain.repository.InventoryRepository
+import com.alanturing.dgwalker.core.domain.repository.SyncRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,7 +35,8 @@ class HomeViewModel @Inject constructor(
     private val inventoryRepository: InventoryRepository,
     private val tokenManager: TokenManager? = null,
     private val stepRewardProcessor: StepRewardProcessor? = null,
-    private val soundManager: SoundManager? = null
+    private val soundManager: SoundManager? = null,
+    private val syncRepository: SyncRepository? = null
 ) : ViewModel() {
 
     private val _userMessage = MutableStateFlow<String?>(null)
@@ -134,9 +136,22 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun deleteDigimon(digimonId: String) {
+        viewModelScope.launch {
+            val target = uiState.value.team.find { it.id == digimonId }
+            val success = digimonRepository.deleteDigimon(digimonId)
+            if (success) {
+                _userMessage.value = "${target?.nickname ?: "Digimon"} devuelto al PC"
+            } else {
+                _error.value = "Error al devolver el digimon al PC"
+            }
+        }
+    }
+
     fun syncFromRemote() {
         viewModelScope.launch {
             runCatching {
+                syncRepository?.pushPendingWalks()
                 digimonRepository.syncTeamFromRemote()
                 inventoryRepository.syncInventoryFromRemote()
             }

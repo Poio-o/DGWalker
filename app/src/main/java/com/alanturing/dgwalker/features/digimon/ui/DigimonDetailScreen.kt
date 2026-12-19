@@ -1,5 +1,6 @@
 package com.alanturing.dgwalker.features.digimon.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,9 +49,16 @@ import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
+import com.alanturing.dgwalker.core.ui.icons.arrow_back
+import com.alanturing.dgwalker.core.ui.icons.arrow_back_ios
+import com.alanturing.dgwalker.core.ui.icons.arrow_forward_ios
+import com.alanturing.dgwalker.core.ui.icons.check
+import com.alanturing.dgwalker.core.ui.icons.delete
+import com.alanturing.dgwalker.core.ui.icons.directions_walk
+import com.alanturing.dgwalker.core.ui.icons.edit
+import com.alanturing.dgwalker.core.ui.icons.feed_icon
 import com.alanturing.dgwalker.features.digimon.ui.components.FeedBottomSheet
 import com.alanturing.dgwalker.features.home.ui.HomeViewModel
-import com.alanturing.dgwalker.core.ui.icons.edit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,6 +79,7 @@ fun DigimonDetailScreen(
 
     var showRenameDialog by remember { mutableStateOf(false) }
     var showFeedSheet by remember { mutableStateOf(false) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var newNicknameInput by remember { mutableStateOf("") }
 
     Box(
@@ -113,11 +120,11 @@ fun DigimonDetailScreen(
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { onNavigateBack() },
                         color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_back,
+                                imageVector = arrow_back,
                                 contentDescription = stringResource(id = R.string.back),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -143,11 +150,11 @@ fun DigimonDetailScreen(
                                 if (selectedIndex > 0) selectedIndex--
                             },
                         color = if (selectedIndex > 0) MaterialTheme.colorScheme.surface else Color.Transparent,
-                        border = if (selectedIndex > 0) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
+                        border = if (selectedIndex > 0) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_back_ios,
+                                imageVector = arrow_back_ios,
                                 contentDescription = null,
                                 tint = if (selectedIndex > 0) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier.size(18.dp)
@@ -184,11 +191,11 @@ fun DigimonDetailScreen(
                                 if (selectedIndex < team.size - 1) selectedIndex++
                             },
                         color = if (selectedIndex < team.size - 1) MaterialTheme.colorScheme.surface else Color.Transparent,
-                        border = if (selectedIndex < team.size - 1) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
+                        border = if (selectedIndex < team.size - 1) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = com.alanturing.dgwalker.core.ui.icons.arrow_forward_ios,
+                                imageVector = arrow_forward_ios,
                                 contentDescription = null,
                                 tint = if (selectedIndex < team.size - 1) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 modifier = Modifier.size(18.dp)
@@ -224,47 +231,70 @@ fun DigimonDetailScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-                // Switch / Control para seleccionar Digimon Activo de Paseo
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp)),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                ) {
-                    Row(
+                // Botón para ponerlo como principal
+                if (currentDigimon.isWalking) {
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .height(50.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                     ) {
-                        Text(
-                            text = stringResource(id = R.string.activate_on_home),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp
-                        )
-                        Switch(
-                            checked = currentDigimon.isWalking,
-                            onCheckedChange = { isChecked ->
-                                if (isChecked) {
-                                    viewModel.setWalkingDigimon(currentDigimon.id)
-                                }
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.surface,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(
+                                imageVector = check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp)
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Compañero principal activo ⭐",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                } else {
+                    Button(
+                        onClick = { viewModel.setWalkingDigimon(currentDigimon.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = directions_walk,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Establecer como principal",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Botón Alimentar Digimon
                 Button(
@@ -282,7 +312,7 @@ fun DigimonDetailScreen(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            imageVector = com.alanturing.dgwalker.core.ui.icons.feed_icon,
+                            imageVector = feed_icon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(24.dp)
@@ -293,6 +323,37 @@ fun DigimonDetailScreen(
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = { showDeleteConfirmDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = delete,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Devolver digimon al PC",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
                         )
                     }
                 }
@@ -340,6 +401,37 @@ fun DigimonDetailScreen(
             )
         }
 
+        // confirmacion mandar al pc
+        if (showDeleteConfirmDialog && currentDigimon != null) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirmDialog = false },
+                title = { Text("Devolver digimon al PC", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) },
+                text = {
+                    Text(
+                        text = "¿Estás seguro de que deseas mandar al PC a ${currentDigimon.nickname}?",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.deleteDigimon(currentDigimon.id)
+                            showDeleteConfirmDialog = false
+                            onNavigateBack()
+                        }
+                    ) {
+                        Text("Mandar", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirmDialog = false }) {
+                        Text("Cancelar", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        }
+
         // BottomSheet para Alimentar
         if (showFeedSheet && currentDigimon != null) {
             FeedBottomSheet(
@@ -360,7 +452,7 @@ fun DigimonStatsCard(digimon: Digimon) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp)),
         color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier

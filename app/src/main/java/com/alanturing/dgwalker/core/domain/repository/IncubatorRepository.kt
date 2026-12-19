@@ -1,6 +1,7 @@
 package com.alanturing.dgwalker.core.domain.repository
 
 import com.alanturing.dgwalker.core.data.local.db.entities.LocalIncubatorSlotEntity
+import com.alanturing.dgwalker.core.domain.model.Digimon
 import kotlinx.coroutines.flow.Flow
 
 interface IncubatorRepository {
@@ -11,5 +12,5 @@ interface IncubatorRepository {
     suspend fun syncPendingStepsAndState(): Result<Unit>
     suspend fun placeEgg(eggItemId: String, slotNumber: Int? = null): Result<Unit>
     suspend fun contributeSteps(steps: Int): Result<Unit>
-    suspend fun hatchEgg(slotNumber: Int): Result<Unit>
+    suspend fun hatchEgg(slotNumber: Int): Result<Digimon>
 }

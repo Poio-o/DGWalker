@@ -5,6 +5,7 @@ import com.alanturing.dgwalker.core.data.remote.AuthInterceptor
 import com.alanturing.dgwalker.core.data.remote.DigimonApiService
 import com.alanturing.dgwalker.core.data.remote.IncubatorApiService
 import com.alanturing.dgwalker.core.data.remote.InventoryApiService
+import com.alanturing.dgwalker.core.data.remote.SyncApiService
 import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
@@ -84,5 +85,11 @@ object NetworkModule {
     @Singleton
     fun provideIncubatorApiService(retrofit: Retrofit): IncubatorApiService {
         return retrofit.create(IncubatorApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSyncApiService(retrofit: Retrofit): SyncApiService {
+        return retrofit.create(SyncApiService::class.java)
     }
 }

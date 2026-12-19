@@ -166,25 +166,26 @@ fun DigimonRemoteDto.toEntity(slot: Int): LocalDigimonEntity {
 }
 
 fun InventoryRemoteDto.toEntity(): LocalItemEntity {
-    val rawIconUrl = itemDetail?.iconUrl ?: ""
+    val rawIconUrl = iconUrl ?: itemDetail?.iconUrl ?: ""
     val resolvedIconUrl = when {
-        rawIconUrl.startsWith("http://") || rawIconUrl.startsWith("https://") -> rawIconUrl
+        rawIconUrl.startsWith("http://") || rawIconUrl.startsWith("https://") || rawIconUrl.startsWith("data:") -> rawIconUrl
         rawIconUrl.isNotBlank() -> "${CLOUDINARY_BASEURL}${rawIconUrl.trimStart('/')}"
         else -> ""
     }
 
-    val rawCategory = itemDetail?.category ?: ""
-    val resolvedCategory = categorizeCategory(rawCategory, itemId, itemDetail?.name ?: "")
+    val rawName = name ?: itemDetail?.name ?: itemId
+    val rawCategory = category ?: itemDetail?.category ?: ""
+    val resolvedCategory = categorizeCategory(rawCategory, itemId, rawName)
 
     return LocalItemEntity(
         itemId = itemId,
-        name = itemDetail?.name ?: itemId,
+        name = rawName,
         category = resolvedCategory,
         quantity = quantity,
         iconUrl = resolvedIconUrl,
-        description = itemDetail?.description ?: "",
-        hungerRestore = itemDetail?.hungerRestored ?: 0,
-        friendshipGain = itemDetail?.friendshipGain ?: 0,
+        description = description ?: itemDetail?.description ?: "",
+        hungerRestore = hungerRestore ?: itemDetail?.hungerRestored ?: 0,
+        friendshipGain = friendshipGain ?: itemDetail?.friendshipGain ?: 0,
         assignedDigimonId = assignedDigimonId
     )
 }

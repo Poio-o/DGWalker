@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,15 +51,15 @@ import coil.compose.AsyncImage
 import com.alanturing.dgwalker.R
 import com.alanturing.dgwalker.core.audio.SoundManager
 import com.alanturing.dgwalker.core.audio.SoundManagerEntryPoint
+import com.alanturing.dgwalker.core.domain.model.InventoryItem
+import com.alanturing.dgwalker.core.domain.model.resolvedCategory
 import com.alanturing.dgwalker.core.ui.components.StatusIndicator
 import com.alanturing.dgwalker.core.ui.icons.arrow_back
+import com.alanturing.dgwalker.core.ui.icons.delete
 import com.alanturing.dgwalker.core.ui.icons.eyeglasses_2
 import com.alanturing.dgwalker.core.ui.icons.fastfood
 import com.alanturing.dgwalker.core.ui.icons.inventory_2
 import com.alanturing.dgwalker.core.ui.icons.save
-import com.alanturing.dgwalker.core.domain.model.InventoryItem
-import com.alanturing.dgwalker.core.ui.icons.delete
-import com.alanturing.dgwalker.core.domain.model.resolvedCategory
 import dagger.hilt.EntryPoints
 
 fun getCategoryIcon(category: String): androidx.compose.ui.graphics.vector.ImageVector {
@@ -82,6 +83,45 @@ fun ItemsScreen(
     val context = LocalContext.current
     val soundManager = remember {
         EntryPoints.get(context.applicationContext, SoundManagerEntryPoint::class.java).soundManager()
+    }
+
+    // incubadora llena
+    uiState.error?.let { errorMessage ->
+        AlertDialog(
+            onDismissRequest = { viewModel.clearError() },
+            title = {
+                Text(
+                    text = "Incubadora Llenas",
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 18.sp
+                )
+            },
+            text = {
+                Text(
+                    text = errorMessage,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        soundManager.playSfx(SoundManager.SfxType.CLICK)
+                        viewModel.clearError()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Entendido", fontWeight = FontWeight.Bold)
+                }
+            },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {

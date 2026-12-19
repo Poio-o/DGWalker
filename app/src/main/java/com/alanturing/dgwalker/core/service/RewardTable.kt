@@ -8,15 +8,15 @@ object RewardTable {
     const val STEPS_PER_EXP_BLOCK = 500
     const val STEPS_PER_DROP_BLOCK = 1000
     const val BASE_EXP_PER_BLOCK = 50
-    const val BASE_FRIENDSHIP_PER_BLOCK = 5
+        const val BASE_FRIENDSHIP_PER_BLOCK = 5
 
     fun expRequiredForLevel(level: Int): Int = level.coerceAtLeast(1) * 100
 
     val rarityWeights = mapOf(
-        DropRarity.COMMON_FOOD to 60,
-        DropRarity.TRAINING_CHIP to 25,
-        DropRarity.RARE_ITEM to 10,
-        DropRarity.DIGIMON_EGG to 5
+        DropRarity.COMMON_FOOD to 50,
+        DropRarity.TRAINING_CHIP to 20,
+        DropRarity.RARE_ITEM to 15,
+        DropRarity.DIGIMON_EGG to 15
     )
 
     val totalWeight: Int get() = rarityWeights.values.sum()
@@ -32,64 +32,64 @@ object RewardTable {
 
     val commonFoodPool = listOf(
         DropItemTemplate(
-            itemId = "drop_meat_basic",
-            name = "Carne Digital",
+            itemId = "meat_giant",
+            name = "Carne Gigante",
             category = "COMIDA",
             rarity = DropRarity.COMMON_FOOD,
-            description = "Alimento básico encontrado durante el paseo.",
-            hungerRestore = 20,
-            friendshipGain = 3
+            description = "Una pieza de carne asada jugosa y nutritiva.",
+            hungerRestore = 40,
+            friendshipGain = 15
         ),
         DropItemTemplate(
-            itemId = "drop_digi_apple",
-            name = "Manzana Digimon",
+            itemId = "apple_digital",
+            name = "Manzana Digi",
             category = "COMIDA",
             rarity = DropRarity.COMMON_FOOD,
-            description = "Fruta fresca que recupera hambre y sube la amistad.",
-            hungerRestore = 30,
-            friendshipGain = 5
+            description = "Fruta dulce cosechada en los bosques del DigiMundo.",
+            hungerRestore = 25,
+            friendshipGain = 20
         )
     )
 
     val trainingChipPool = listOf(
         DropItemTemplate(
-            itemId = "drop_chip_atk",
-            name = "Chip de Ataque",
-            category = "TRAINING",
+            itemId = "chip_atk",
+            name = "Chip de Ataque V1",
+            category = "CHIP_STATS",
             rarity = DropRarity.TRAINING_CHIP,
-            description = "Potenciador de entrenamiento para mejorar estadísticas.",
+            description = "Circuito de sobrecarga que aumenta permanentemente +5 de Ataque (ATK).",
             hungerRestore = 0,
-            friendshipGain = 2
+            friendshipGain = 0
         ),
         DropItemTemplate(
-            itemId = "drop_chip_spd",
-            name = "Chip de Velocidad",
-            category = "TRAINING",
+            itemId = "chip_spd_10",
+            name = "Chip de Velocidad +10",
+            category = "CHIP_STATS",
             rarity = DropRarity.TRAINING_CHIP,
-            description = "Aumenta la agilidad en sesiones de entrenamiento.",
+            description = "Aumenta permanentemente +10 de Velocidad (SPD).",
             hungerRestore = 0,
-            friendshipGain = 2
+            friendshipGain = 0
         )
     )
 
     val rareItemPool = listOf(
         DropItemTemplate(
-            itemId = "drop_rare_sirloin",
-            name = "Solomillo Supremo",
-            category = "RARE",
+            itemId = "potion_hp",
+            name = "Poción de Salud",
+            category = "CURACION",
             rarity = DropRarity.RARE_ITEM,
-            description = "Manjar raro que sacia por completo y dispara la amistad.",
-            hungerRestore = 70,
+            description = "Frasco medicinal revitalizante. Restaura puntos de vida y calma la fatiga.",
+            hungerRestore = 10,
             friendshipGain = 15
         ),
         DropItemTemplate(
-            itemId = "drop_rare_core",
-            name = "Núcleo Evolutivo",
-            category = "RARE",
+            itemId = "potion_sp",
+            name = "Poción de Energía SP",
+            category = "CURACION",
             rarity = DropRarity.RARE_ITEM,
-            description = "Fragmento energético muy valioso para digievoluciones.",
-            hungerRestore = 0,
-            friendshipGain = 10
+            description = "Concentrado de datos azules para recuperar energía.",
+            hungerRestore = 5,
+            friendshipGain = 15
         )
     )
 
