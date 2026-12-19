@@ -44,3 +44,17 @@ data class DigimonRemoteDto(
     @SerializedName("bonusSpi") val bonusSpi: Int = 0,
     @SerializedName("bonusSpd") val bonusSpd: Int = 0
 )
+
+data class UpdateDigimonRequestDto(
+    @SerializedName("isWalking") val isWalking: Boolean? = null,
+    @SerializedName("isFarmWalking") val isFarmWalking: Boolean? = null,
+    @SerializedName("nickname") val nickname: String? = null
+)
+
+data class UpdateDigimonResponseDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("nickname") val nickname: String? = null,
+    @SerializedName("isWalking") val isWalking: Boolean,
+    @SerializedName("isFarmWalking") val isFarmWalking: Boolean,
+    @SerializedName("farmMap") val farmMap: String? = null
+)

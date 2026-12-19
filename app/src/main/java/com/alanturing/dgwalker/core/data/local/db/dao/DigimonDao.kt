@@ -79,4 +79,12 @@ interface DigimonDao {
 
     @Query("DELETE FROM walking_team")
     suspend fun clearTeam(): Int
+
+    @Transaction
+    suspend fun replaceAll(team: List<LocalDigimonEntity>) {
+        clearTeam()
+        if (team.isNotEmpty()) {
+            insertTeam(team)
+        }
+    }
 }

@@ -5,10 +5,12 @@ import com.alanturing.dgwalker.core.data.local.db.dao.IncubatorDao
 import com.alanturing.dgwalker.core.data.local.db.entities.LocalIncubatorSlotEntity
 import com.alanturing.dgwalker.core.data.mapper.toDomain
 import com.alanturing.dgwalker.core.data.mapper.toEntity
+import com.alanturing.dgwalker.core.data.remote.DigimonApiService
 import com.alanturing.dgwalker.core.data.remote.IncubatorApiService
 import com.alanturing.dgwalker.core.data.remote.dto.ContributeStepsRequestDto
 import com.alanturing.dgwalker.core.data.remote.dto.HatchEggRequestDto
 import com.alanturing.dgwalker.core.data.remote.dto.PlaceEggRequestDto
+import com.alanturing.dgwalker.core.data.remote.dto.UpdateDigimonRequestDto
 import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.core.domain.repository.IncubatorRepository
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +21,7 @@ import javax.inject.Singleton
 class IncubatorRepositoryImpl @Inject constructor(
     private val incubatorDao: IncubatorDao,
     private val incubatorApiService: IncubatorApiService,
+    private val digimonApiService: DigimonApiService,
     private val digimonDao: DigimonDao
 ) : IncubatorRepository {
 
@@ -140,12 +143,27 @@ class IncubatorRepositoryImpl @Inject constructor(
 
         val body = response.body()?.data ?: error("Respuesta de eclosión vacía")
 
+        syncIncubatorState().getOrThrow()
+
+        val digimonId = body.digimon.id.ifBlank { body.digimon.digimonId ?: "" }
+        check(digimonId.isNotBlank()) { "El Digimon eclosionado no tiene identificador" }
+
+        val updateResponse = digimonApiService.updateDigimon(
+            id = digimonId,
+            body = UpdateDigimonRequestDto(
+                isWalking = true,
+                isFarmWalking = false
+            )
+        )
+        check(updateResponse.isSuccessful) {
+            "Digimon enviado a la granja, no se pudo asignar al equipo móvil (${updateResponse.code()})"
+        }
+
         val currentTeam = digimonDao.getAllLocalDigimons()
         val nextSlot = (currentTeam.size + 1).coerceAtMost(4)
         val digimonEntity = body.digimon.toEntity(slot = nextSlot).copy(isWalking = true)
 
         digimonDao.insertDigimon(digimonEntity)
-        syncIncubatorState().getOrThrow()
 
         digimonEntity.toDomain()
     }

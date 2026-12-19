@@ -5,6 +5,7 @@ import com.alanturing.dgwalker.core.data.local.db.dao.PendingWalkSyncDao
 import com.alanturing.dgwalker.core.data.mapper.toDomain
 import com.alanturing.dgwalker.core.data.mapper.toEntity
 import com.alanturing.dgwalker.core.data.remote.DigimonApiService
+import com.alanturing.dgwalker.core.data.remote.dto.UpdateDigimonRequestDto
 import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
 import kotlinx.coroutines.flow.Flow
@@ -54,58 +55,49 @@ class DigimonRepositoryImpl @Inject constructor(
     override suspend fun setWalkingDigimon(id: String): Boolean =
         digimonDao.setWalkingDigimon(id) > 0
 
-    override suspend fun deleteDigimon(id: String): Boolean =
-        digimonDao.deleteDigimonById(id) > 0
+    override suspend fun deleteDigimon(id: String): Boolean {
+        val response = runCatching {
+            apiService.updateDigimon(
+                id = id,
+                body = UpdateDigimonRequestDto(
+                    isWalking = false,
+                    isFarmWalking = true
+                )
+            )
+        }.getOrNull() ?: return false
+
+        if (!response.isSuccessful) return false
+        return digimonDao.deleteDigimonById(id) > 0
+    }
 
     //sincronizacion
     override suspend fun syncTeamFromRemote(): Result<Unit> = runCatching {
+        if (pendingWalkSyncDao.countPending() > 0) return@runCatching
+
         val response = apiService.getDigimons()
         check(response.isSuccessful) { "Error al sincronizar digimons: ${response.code()}" }
 
         val apiResponse = response.body()
         val remoteList = apiResponse?.data.orEmpty()
 
-        val localTeam = digimonDao.getAllLocalDigimons()
-        val localMap = localTeam.associateBy { it.digimonId }
-        val hasPendingWalks = pendingWalkSyncDao.countPending() > 0
+        val localMap = digimonDao.getAllLocalDigimons().associateBy { it.digimonId }
 
-        val walkingList = remoteList.filter { dto ->
-            val dtoId = dto.id.ifBlank { dto.digimonId ?: "" }
-            dto.isWalking || localMap.containsKey(dtoId)
-        }.take(4)
+        val walkingList = remoteList
+            .filter { it.isWalking }
+            .take(4)
 
-        val mergedEntities = walkingList
-            .mapIndexed { index, dto ->
-                val remoteEntity = dto.toEntity(slot = index + 1).copy(isWalking = true)
-                val localEntity = localMap[remoteEntity.digimonId]
-                if (localEntity != null) {
-                    remoteEntity.copy(
-                        nickname = localEntity.nickname.ifBlank { remoteEntity.nickname },
-                        level = if (hasPendingWalks) maxOf(localEntity.level, remoteEntity.level) else remoteEntity.level,
-                        currentExp = if (hasPendingWalks) maxOf(localEntity.currentExp, remoteEntity.currentExp) else remoteEntity.currentExp,
-                        hunger = remoteEntity.hunger,
-                        friendship = if (hasPendingWalks) maxOf(localEntity.friendship, remoteEntity.friendship) else remoteEntity.friendship,
-                        fatigue = remoteEntity.fatigue,
-                        stepsWalked = localEntity.stepsWalked,
-                        slotNumber = index + 1,
-                        isWalking = true
-                    )
-                } else {
-                    remoteEntity
-                }
-            }
-
-        val remoteWalkingIds = mergedEntities.map { it.digimonId }.toSet()
-        for (localEntity in localTeam) {
-            if (localEntity.digimonId !in remoteWalkingIds) {
-                digimonDao.deleteDigimonById(localEntity.digimonId)
+        val entities = walkingList.mapIndexed { index, dto ->
+            val remoteEntity = dto.toEntity(slot = index + 1).copy(isWalking = true)
+            val localEntity = localMap[remoteEntity.digimonId]
+            if (localEntity != null) {
+                remoteEntity.copy(
+                    stepsWalked = localEntity.stepsWalked
+                )
+            } else {
+                remoteEntity
             }
         }
 
-        if (mergedEntities.isNotEmpty()) {
-            digimonDao.insertTeam(mergedEntities)
-        } else {
-            digimonDao.clearTeam()
-        }
+        digimonDao.replaceAll(entities)
     }
 }
