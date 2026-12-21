@@ -36,6 +36,6 @@ class FriendListViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FriendListUiState())
 
     fun selectTab(tab: Int) { selectedTab.value = tab }
-    fun acceptRequest(id: String) = viewModelScope.launch { friendRepository.acceptRequest(id) }
-    fun rejectRequest(id: String) = viewModelScope.launch { friendRepository.rejectRequest(id) }
+    fun acceptRequest(id: String) = viewModelScope.launch { runCatching { friendRepository.acceptRequest(id) } }
+    fun rejectRequest(id: String) = viewModelScope.launch { runCatching { friendRepository.rejectRequest(id) } }
 }

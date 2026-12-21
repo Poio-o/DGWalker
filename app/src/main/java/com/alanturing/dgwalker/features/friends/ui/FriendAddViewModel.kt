@@ -36,15 +36,17 @@ class FriendAddViewModel @Inject constructor(
         if (q.isEmpty()) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSearching = true) }
-            val found = friendRepository.searchTrainers(q)
+            val found = runCatching { friendRepository.searchTrainers(q) }.getOrDefault(emptyList())
             _uiState.update { it.copy(results = found, isSearching = false) }
         }
     }
 
     fun sendRequest(uid: String) {
         viewModelScope.launch {
-            friendRepository.sendFriendRequest(uid)
-            _uiState.update { it.copy(sentRequests = it.sentRequests + uid) }
+            runCatching { friendRepository.sendFriendRequest(uid) }
+                .onSuccess {
+                    _uiState.update { it.copy(sentRequests = it.sentRequests + uid) }
+                }
         }
     }
 }

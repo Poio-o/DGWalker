@@ -18,8 +18,8 @@ class FriendDetailViewModel @Inject constructor(
 
     fun removeFriend(uid: String, onRemoved: () -> Unit) {
         viewModelScope.launch {
-            friendRepository.removeFriend(uid)
-            onRemoved()
+            runCatching { friendRepository.removeFriend(uid) }
+                .onSuccess { onRemoved() }
         }
     }
 }
