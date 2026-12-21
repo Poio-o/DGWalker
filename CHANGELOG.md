@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.5.0 - Conexión Social de FriendRepository con API Real [SUB-26-3]
+
+### Añadido
+- DTOs remotos (`FriendRemoteDto.kt`) y servicio Retrofit `FriendApiService` para consumir los endpoints reales de `/api/v1/friends` (listado de amigos, solicitudes pendientes, búsqueda de entrenadores por UID o nombre, envío, aceptación, rechazo y eliminación).
+- `FriendRepositoryImpl` conectado a `FriendApiService` manteniendo los `Flow` reactivos (`friendsFlow`, `requestsFlow`) consumidos por `FriendListScreen`, `FriendAddScreen` y `FriendDetailScreen`.
+- Inyección de `FriendApiService` en `NetworkModule` y sustitución del binding en `RepositoryModule` de `LocalFriendRepositoryImpl` a `FriendRepositoryImpl`.
+
+### Archivos creados y modificados
+- `app/src/main/java/com/alanturing/dgwalker/core/data/remote/dto/FriendRemoteDto.kt` - DTOs de amigos, solicitudes y búsqueda.
+- `app/src/main/java/com/alanturing/dgwalker/core/data/remote/FriendApiService.kt` - Interfaz Retrofit para `/friends`.
+- `app/src/main/java/com/alanturing/dgwalker/core/data/repository/FriendRepositoryImpl.kt` - Repositorio conectado al backend real.
+- `app/src/main/java/com/alanturing/dgwalker/core/di/NetworkModule.kt` y `RepositoryModule.kt` - Proveedor Retrofit y binding Hilt.
+- `CHANGELOG.md` - Registro de cambios del proyecto Android.
+
+---
+
 ## v0.4.1 - Sincronización Automática en Segundo Plano con WorkManager [SUB-18-1, SUB-18-2]
 
 ### Añadido

@@ -3,6 +3,7 @@ package com.alanturing.dgwalker.core.di
 import com.alanturing.dgwalker.core.data.remote.AuthApiService
 import com.alanturing.dgwalker.core.data.remote.AuthInterceptor
 import com.alanturing.dgwalker.core.data.remote.DigimonApiService
+import com.alanturing.dgwalker.core.data.remote.FriendApiService
 import com.alanturing.dgwalker.core.data.remote.IncubatorApiService
 import com.alanturing.dgwalker.core.data.remote.InventoryApiService
 import com.alanturing.dgwalker.core.data.remote.SyncApiService
@@ -91,5 +92,11 @@ object NetworkModule {
     @Singleton
     fun provideSyncApiService(retrofit: Retrofit): SyncApiService {
         return retrofit.create(SyncApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFriendApiService(retrofit: Retrofit): FriendApiService {
+        return retrofit.create(FriendApiService::class.java)
     }
 }

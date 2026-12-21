@@ -1,9 +1,9 @@
 package com.alanturing.dgwalker.core.di
 
 import com.alanturing.dgwalker.core.data.repository.DigimonRepositoryImpl
+import com.alanturing.dgwalker.core.data.repository.FriendRepositoryImpl
 import com.alanturing.dgwalker.core.data.repository.IncubatorRepositoryImpl
 import com.alanturing.dgwalker.core.data.repository.InventoryRepositoryImpl
-import com.alanturing.dgwalker.core.data.repository.LocalFriendRepositoryImpl
 import com.alanturing.dgwalker.core.data.repository.SyncRepositoryImpl
 import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
 import com.alanturing.dgwalker.core.domain.repository.FriendRepository
@@ -30,7 +30,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindFriendRepository(impl: LocalFriendRepositoryImpl): FriendRepository
+    abstract fun bindFriendRepository(impl: FriendRepositoryImpl): FriendRepository
 
     @Binds
     @Singleton
