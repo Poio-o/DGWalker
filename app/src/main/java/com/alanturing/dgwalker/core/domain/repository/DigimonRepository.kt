@@ -12,6 +12,7 @@ interface DigimonRepository {
     //operaciones locales
     suspend fun saveDigimon(digimon: Digimon): Long
     suspend fun updateNickname(id: String, nickname: String): Boolean
+    suspend fun feedDigimonRemote(digimonId: String, itemId: String): Result<Unit>
     suspend fun updateHunger(id: String, newHunger: Int): Boolean
     suspend fun updateFatigue(id: String, newFatigue: Int): Boolean
     suspend fun updateFriendship(id: String, newFriendship: Int): Boolean

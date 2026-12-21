@@ -6,6 +6,7 @@ import com.alanturing.dgwalker.core.data.mapper.toDomain
 import com.alanturing.dgwalker.core.data.mapper.toEntity
 import com.alanturing.dgwalker.core.data.remote.DigimonApiService
 import com.alanturing.dgwalker.core.data.remote.dto.UpdateDigimonRequestDto
+import com.alanturing.dgwalker.core.data.remote.dto.FeedRequestDto
 import com.alanturing.dgwalker.core.domain.model.Digimon
 import com.alanturing.dgwalker.core.domain.repository.DigimonRepository
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,18 @@ class DigimonRepositoryImpl @Inject constructor(
 
     override suspend fun updateNickname(id: String, nickname: String): Boolean =
         digimonDao.updateNickname(id, nickname) > 0
+
+    override suspend fun feedDigimonRemote(digimonId: String, itemId: String): Result<Unit> =
+        runCatching {
+            val response = apiService.feedDigimon(digimonId, FeedRequestDto(itemId))
+            check(response.isSuccessful) {
+                "Error al alimentar en el servidor: ${response.code()}"
+            }
+            val body = response.body() ?: error("La respuesta de alimentación está vacía")
+            check(body.data.digimon.id == digimonId) {
+                "La respuesta del servidor no corresponde al Digimon solicitado"
+            }
+        }
 
     override suspend fun updateHunger(id: String, newHunger: Int): Boolean =
         digimonDao.updateHunger(id, newHunger.coerceIn(0, 100)) > 0

@@ -58,3 +58,27 @@ data class UpdateDigimonResponseDto(
     @SerializedName("isFarmWalking") val isFarmWalking: Boolean,
     @SerializedName("farmMap") val farmMap: String? = null
 )
+
+data class FeedRequestDto(
+    @SerializedName("itemId") val itemId: String
+)
+
+data class FeedResponseDto(
+    @SerializedName("digimon") val digimon: FedDigimonDto,
+    @SerializedName("consumedItem") val consumedItem: ConsumedItemDto,
+    @SerializedName("remainingQuantity") val remainingQuantity: Int
+)
+
+data class FedDigimonDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("hunger") val hunger: Int,
+    @SerializedName("fatigue") val fatigue: Int,
+    @SerializedName("friendship") val friendship: Int
+)
+
+data class ConsumedItemDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("name") val name: String,
+    @SerializedName("hungerRestore") val hungerRestore: Int,
+    @SerializedName("friendshipGain") val friendshipGain: Int
+)

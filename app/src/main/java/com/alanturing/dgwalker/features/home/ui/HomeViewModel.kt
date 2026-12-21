@@ -94,17 +94,20 @@ class HomeViewModel @Inject constructor(
             val currentTeam = uiState.value.team
             val targetDigimon = currentTeam.find { it.id == digimonId } ?: return@launch
 
-            val newHunger = (targetDigimon.hunger - item.hungerRestore).coerceIn(0, 100)
-            val newFriendship = (targetDigimon.friendship + item.friendshipGain).coerceIn(0, 100)
-
-            val hungerUpdated = digimonRepository.updateHunger(digimonId, newHunger)
-            val friendshipUpdated = digimonRepository.updateFriendship(digimonId, newFriendship)
-            val itemConsumed = inventoryRepository.consumeItem(item.id)
-
-            if (hungerUpdated && friendshipUpdated && itemConsumed) {
-                _userMessage.value = "¡Has alimentado a ${targetDigimon.nickname} con ${item.name}!"
-            } else {
-                _error.value = "No se pudo alimentar al Digimon"
+            digimonRepository.feedDigimonRemote(digimonId, item.id)
+                .onSuccess {
+                    digimonRepository.syncTeamFromRemote()
+                        .onFailure { error ->
+                            _error.value = error.message ?: "No se pudo actualizar el equipo"
+                        }
+                    inventoryRepository.syncInventoryFromRemote()
+                        .onFailure { error ->
+                            _error.value = error.message ?: "No se pudo actualizar el inventario"
+                        }
+                    _userMessage.value = "¡Has alimentado a ${targetDigimon.nickname} con ${item.name}!"
+                }
+                .onFailure { error ->
+                    _error.value = error.message ?: "No se pudo alimentar al Digimon"
             }
         }
     }
