@@ -150,6 +150,9 @@ private class FakeDigimonRepository : DigimonRepository {
     override suspend fun updateLevel(id: String, level: Int): Boolean = true
     override suspend fun setWalkingDigimon(id: String): Boolean = true
 
+    override suspend fun feedDigimonRemote(digimonId: String, itemId: String): Result<Unit> =
+        Result.success(Unit)
+
     override suspend fun deleteDigimon(id: String): Boolean {
         teamFlow.value = teamFlow.value.filterNot { it.id == id }
         return true

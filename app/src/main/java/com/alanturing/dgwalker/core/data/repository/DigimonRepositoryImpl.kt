@@ -42,9 +42,9 @@ class DigimonRepositoryImpl @Inject constructor(
                 "Error al alimentar en el servidor: ${response.code()}"
             }
             val body = response.body() ?: error("La respuesta de alimentación está vacía")
-            check(body.data.digimon.id == digimonId) {
-                "La respuesta del servidor no corresponde al Digimon solicitado"
-            }
+            val fedDigimon = body.data.digimon
+            digimonDao.updateHunger(digimonId, fedDigimon.hunger)
+            digimonDao.updateFriendship(digimonId, fedDigimon.friendship)
         }
 
     override suspend fun updateHunger(id: String, newHunger: Int): Boolean =
@@ -104,7 +104,11 @@ class DigimonRepositoryImpl @Inject constructor(
             val localEntity = localMap[remoteEntity.digimonId]
             if (localEntity != null) {
                 remoteEntity.copy(
-                    stepsWalked = localEntity.stepsWalked
+                    stepsWalked = localEntity.stepsWalked,
+                    hunger = localEntity.hunger,
+                    friendship = localEntity.friendship,
+                    level = localEntity.level,
+                    currentExp = localEntity.currentExp
                 )
             } else {
                 remoteEntity

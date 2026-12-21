@@ -47,7 +47,7 @@ class InventoryRepositoryImpl @Inject constructor(
         return if (item.quantity > 1) {
             itemDao.updateQuantity(itemId, item.quantity - 1) > 0
         } else {
-            itemDao.deleteItemById(itemId) > 0
+            itemDao.updateQuantity(itemId, 0) > 0
         }
     }
 
@@ -69,8 +69,33 @@ class InventoryRepositoryImpl @Inject constructor(
 
         val apiResponse = response.body()
         val remoteList = apiResponse?.data.orEmpty()
-        val entities = remoteList.map { it.toEntity() }
+        val remoteEntities = remoteList.map { it.toEntity() }
 
-        itemDao.replaceAll(entities)
+        val localMap = itemDao.getAllLocalItems().associateBy { it.itemId }
+
+        val mergedEntities = remoteEntities.map { remoteEntity ->
+            val localEntity = localMap[remoteEntity.itemId]
+            if (localEntity != null) {
+                if (localEntity.quantity <= 0) {
+                    localEntity
+                } else {
+                    remoteEntity.copy(
+                        quantity = minOf(remoteEntity.quantity, localEntity.quantity),
+                        assignedDigimonId = localEntity.assignedDigimonId ?: remoteEntity.assignedDigimonId
+                    )
+                }
+            } else {
+                remoteEntity
+            }
+        }.toMutableList()
+
+        val remoteItemIds = remoteEntities.map { it.itemId }.toSet()
+        for ((itemId, localEntity) in localMap) {
+            if (localEntity.quantity <= 0 && itemId !in remoteItemIds) {
+                mergedEntities.add(localEntity)
+            }
+        }
+
+        itemDao.replaceAll(mergedEntities)
     }
 }
