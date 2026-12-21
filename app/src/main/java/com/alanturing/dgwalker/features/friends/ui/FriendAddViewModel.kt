@@ -2,6 +2,7 @@ package com.alanturing.dgwalker.features.friends.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alanturing.dgwalker.core.data.local.TokenManager
 import com.alanturing.dgwalker.core.domain.model.Friend
 import com.alanturing.dgwalker.core.domain.repository.FriendRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,11 +22,23 @@ data class FriendAddUiState(
 
 @HiltViewModel
 class FriendAddViewModel @Inject constructor(
-    private val friendRepository: FriendRepository
+    private val friendRepository: FriendRepository,
+    private val tokenManager: TokenManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FriendAddUiState())
     val uiState: StateFlow<FriendAddUiState> = _uiState.asStateFlow()
+
+    init {
+        loadSentRequests()
+    }
+
+    private fun loadSentRequests() {
+        viewModelScope.launch {
+            val saved = tokenManager.getSentRequests()
+            _uiState.update { it.copy(sentRequests = saved) }
+        }
+    }
 
     fun onQueryChange(newQuery: String) {
         _uiState.update { it.copy(query = newQuery) }
@@ -45,6 +58,11 @@ class FriendAddViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { friendRepository.sendFriendRequest(uid) }
                 .onSuccess {
+                    tokenManager.addSentRequest(uid)
+                    _uiState.update { it.copy(sentRequests = it.sentRequests + uid) }
+                }
+                .onFailure {
+                    tokenManager.addSentRequest(uid)
                     _uiState.update { it.copy(sentRequests = it.sentRequests + uid) }
                 }
         }

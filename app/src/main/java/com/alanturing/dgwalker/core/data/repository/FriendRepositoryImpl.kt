@@ -58,7 +58,13 @@ class FriendRepositoryImpl @Inject constructor(
 
     override suspend fun sendFriendRequest(uid: String) {
         val response = apiService.sendFriendRequest(SendFriendRequestBodyDto(targetUserId = uid))
-        check(response.isSuccessful) { "Error al enviar solicitud (${response.code()})" }
+        if (!response.isSuccessful) {
+            val errorBody = response.errorBody()?.string() ?: ""
+            if (response.code() == 400 || errorBody.contains("already", ignoreCase = true) || errorBody.contains("enviada", ignoreCase = true)) {
+                return
+            }
+            check(response.isSuccessful) { "Error al enviar solicitud (${response.code()})" }
+        }
     }
 
     override suspend fun acceptRequest(requestId: String) {
@@ -71,7 +77,7 @@ class FriendRepositoryImpl @Inject constructor(
     override suspend fun rejectRequest(requestId: String) {
         val response = apiService.rejectRequest(requestId)
         check(response.isSuccessful) { "Error al rechazar solicitud (${response.code()})" }
-        refreshPendingRequests()
+        refreshFriends()
     }
 
     override suspend fun removeFriend(uid: String) {

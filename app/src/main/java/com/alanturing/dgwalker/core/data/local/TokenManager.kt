@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.alanturing.dgwalker.core.data.remote.dto.UserDto
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,6 +41,8 @@ class TokenManager @Inject constructor(
 
         private val LAST_INCUBATOR_STEPS_KEY = intPreferencesKey("last_incubator_steps")
         private val LAST_DROP_STEPS_KEY = intPreferencesKey("last_drop_steps")
+
+        private val SENT_REQUESTS_KEY = stringSetPreferencesKey("sent_friend_requests")
     }
 
     private fun getTodayDateString(): String = LocalDate.now().toString()
@@ -104,6 +107,7 @@ class TokenManager @Inject constructor(
             preferences.remove(USER_NAME_KEY)
             preferences.remove(USER_EMAIL_KEY)
             preferences.remove(USER_CREATED_AT_KEY)
+            preferences.remove(SENT_REQUESTS_KEY)
         }
     }
 
@@ -203,6 +207,16 @@ class TokenManager @Inject constructor(
         }
     }
 
+    suspend fun getSentRequests(): Set<String> {
+        return context.dataStore.data.map { prefs ->
+            prefs[SENT_REQUESTS_KEY] ?: emptySet()
+        }.firstOrNull() ?: emptySet()
+    }
 
+    suspend fun addSentRequest(uid: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[SENT_REQUESTS_KEY] ?: emptySet()
+            prefs[SENT_REQUESTS_KEY] = current + uid
+        }
+    }
 }
-
